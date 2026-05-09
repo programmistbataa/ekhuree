@@ -41,7 +41,7 @@ const LABELS = {
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { darkMode, setDarkMode, fontSize, setFontSize, lang, setLang, fontScale, colors, currentUser, setFaqOpen } = useAppSettings();
+  const { darkMode, setDarkMode, fontSize, setFontSize, lang, setLang, fontScale, colors, currentUser, setCurrentUser, setFaqOpen } = useAppSettings();
   const [translatedLabels, setTranslatedLabels] = useState(null);
   const [isTranslating, setIsTranslating] = useState(false);
   const s = useMemo(() => createStyles(colors, fontScale), [colors, fontScale]);
@@ -71,6 +71,12 @@ export default function ProfileScreen() {
       return;
     }
     handleTranslate();
+  }
+
+  function handleLogout() {
+    setCurrentUser(null);
+    setFaqOpen(false);
+    router.replace('/');
   }
 
   return (
@@ -187,7 +193,7 @@ export default function ProfileScreen() {
           ))}
         </View>
 
-        <TouchableOpacity style={s.logoutBtn} activeOpacity={0.8} onPress={() => router.replace('/index')}>
+        <TouchableOpacity style={s.logoutBtn} activeOpacity={0.8} onPress={handleLogout}>
           <Ionicons name="log-out-outline" size={18} color="#E53935" />
           <Text style={s.logoutTxt}>{t.logout}</Text>
         </TouchableOpacity>

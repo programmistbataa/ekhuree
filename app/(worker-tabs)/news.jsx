@@ -1,6 +1,8 @@
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, StatusBar } from 'react-native';
+import { useMemo } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAppSettings } from '../../context/AppSettingsContext';
 
 const C = {
   primary: '#3DBB6A', bg: '#F4FAF6', card: '#fff',
@@ -17,7 +19,7 @@ const POSTS = [
     borderColor: '#4BA3D3',
   },
   {
-    id: 2, tag: 'Яаралтай', tagColor: '#E53935', tagBg: '#FEEAEA',
+    id: 2, tag: 'Яaралтай', tagColor: '#E53935', tagBg: '#FEEAEA',
     date: '2026-05-08',
     title: 'Цахилгааны хязгаарлалт',
     desc: 'Өнөөдөр 14:00 - 18:00 цагт 3-р хороолол орчмид цахилгаан тасарна.',
@@ -43,12 +45,17 @@ const POSTS = [
 ];
 
 export default function WorkerNewsScreen() {
+  const { colors, fontScale, currentUser } = useAppSettings();
+  const theme = useMemo(() => ({ ...C, ...colors }), [colors]);
+  const s = useMemo(() => createStyles(theme, fontScale), [theme, fontScale]);
+  const locationLabel = [currentUser?.district, currentUser?.khoroo].filter(Boolean).join(' • ') || 'Таны хороо';
+
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
-      <StatusBar barStyle="light-content" backgroundColor={C.primary} />
+      <StatusBar barStyle="light-content" backgroundColor={theme.primary} />
       <View style={s.header}>
         <Text style={s.headerTitle}>Миний нийтлэлүүд</Text>
-        <Text style={s.headerSub}>Баянзүрх • 12-р хороо</Text>
+        <Text style={s.headerSub}>{locationLabel}</Text>
       </View>
       <ScrollView style={s.list} contentContainerStyle={{ padding: 16 }} showsVerticalScrollIndicator={false}>
         {POSTS.map((post) => (
@@ -58,7 +65,7 @@ export default function WorkerNewsScreen() {
                 <Text style={[s.tagTxt, { color: post.tagColor }]}>{post.tag}</Text>
               </View>
               <View style={s.dateRow}>
-                <Ionicons name="calendar-outline" size={12} color={C.sub} />
+                <Ionicons name="calendar-outline" size={12} color={theme.sub} />
                 <Text style={s.dateTxt}> {post.date}</Text>
               </View>
             </View>
@@ -75,13 +82,14 @@ export default function WorkerNewsScreen() {
   );
 }
 
-const s = StyleSheet.create({
+function createStyles(C, scale) {
+  return StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.primary },
   header: {
     paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16,
   },
-  headerTitle: { color: '#fff', fontSize: 20, fontWeight: '700' },
-  headerSub: { color: 'rgba(255,255,255,0.8)', fontSize: 13, marginTop: 2 },
+  headerTitle: { color: '#fff', fontSize: 20 * scale, fontWeight: '700' },
+  headerSub: { color: 'rgba(255,255,255,0.8)', fontSize: 13 * scale, marginTop: 2 },
   list: { flex: 1, backgroundColor: C.bg },
   card: {
     backgroundColor: C.card, borderRadius: 14, padding: 14, marginBottom: 12,
@@ -90,11 +98,12 @@ const s = StyleSheet.create({
   },
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
   tag: { borderRadius: 6, paddingHorizontal: 9, paddingVertical: 3 },
-  tagTxt: { fontSize: 11, fontWeight: '600' },
+  tagTxt: { fontSize: 11 * scale, fontWeight: '600' },
   dateRow: { flexDirection: 'row', alignItems: 'center' },
-  dateTxt: { fontSize: 11.5, color: C.sub },
-  cardTitle: { fontSize: 15, fontWeight: '700', color: C.text, marginBottom: 5 },
-  cardDesc: { fontSize: 13, color: C.sub, lineHeight: 18, marginBottom: 10 },
+  dateTxt: { fontSize: 11.5 * scale, color: C.sub },
+  cardTitle: { fontSize: 15 * scale, fontWeight: '700', color: C.text, marginBottom: 5 },
+  cardDesc: { fontSize: 13 * scale, color: C.sub, lineHeight: 18 * scale, marginBottom: 10 },
   cardBottom: { flexDirection: 'row', alignItems: 'center' },
-  catTxt: { fontSize: 12, fontWeight: '500' },
-});
+  catTxt: { fontSize: 12 * scale, fontWeight: '500' },
+  });
+}

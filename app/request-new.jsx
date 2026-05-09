@@ -1,11 +1,14 @@
 import {
   View, Text, TextInput, TouchableOpacity, ScrollView,
-  StyleSheet, Switch, StatusBar, Modal, FlatList,
+  StyleSheet, Switch, StatusBar, Modal, FlatList, Alert, Image,
 } from 'react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { apiPost } from '../services/api';
+import { useAppSettings } from '../context/AppSettingsContext';
 
 const C = {
   orange: '#F07B3F', orangeLight: '#FEF0E8', orangeBorder: '#F5C4A8',
@@ -17,6 +20,11 @@ const C = {
 const CATEGORIES = ['Дэд бүтэц', 'Цэвэрлэгээ', 'Үйлчилгээ', 'Аюулгүй байдал', 'Бусад'];
 const DISTRICTS = ['Баянзүрх', 'Баянгол', 'Сүхбаатар', 'Чингэлтэй', 'Хан-Уул', 'Налайх'];
 const KHOROOS = Array.from({ length: 30 }, (_, i) => `${i + 1}-р хороо`);
+const MAX_IMAGE_BYTES = 2.5 * 1024 * 1024;
+
+function estimatedBase64Bytes(base64) {
+  return Math.ceil((base64.length * 3) / 4);
+}
 
 function Dropdown({ label, value, options, onSelect }) {
   const [open, setOpen] = useState(false);
@@ -68,6 +76,7 @@ function StepIndicator({ current }) {
 
 export default function RequestNewScreen() {
   const router = useRouter();
+  const { currentUser } = useAppSettings();
   const [step, setStep] = useState(1);
   const [category, setCategory] = useState('Бусад');
   const [title, setTitle] = useState('');
@@ -75,10 +84,88 @@ export default function RequestNewScreen() {
   const [urgent, setUrgent] = useState(false);
   const [anonymous, setAnonymous] = useState(false);
   const [district, setDistrict] = useState('Баянзүрх');
-  const [khoroo, setKhoroo] = useState('12-р хороо');
+  const [khoroo, setKhoroo] = useState('1-р хороо');
   const [address, setAddress] = useState('');
+  const [images, setImages] = useState([]);
+  const [submitting, setSubmitting] = useState(false);
 
   const canNext1 = title.trim().length > 0;
+
+  useEffect(() => {
+    if (currentUser?.district) {
+      setDistrict(currentUser.district);
+    }
+    if (currentUser?.khoroo) {
+      setKhoroo(currentUser.khoroo);
+    }
+  }, [currentUser?.district, currentUser?.khoroo]);
+
+  async function pickImage() {
+    if (images.length >= 3) {
+      Alert.alert('Хязгаар', '3 хүртэл зураг нэмэх боломжтой.');
+      return;
+    }
+
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      Alert.alert('Зөвшөөрөл хэрэгтэй', 'Зураг сонгохын тулд gallery зөвшөөрөл өгнө үү.');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      quality: 0.25,
+      base64: true,
+    });
+
+    const asset = result.assets?.[0];
+    if (result.canceled || !asset?.base64) {
+      return;
+    }
+
+    if (estimatedBase64Bytes(asset.base64) > MAX_IMAGE_BYTES) {
+      Alert.alert('Зураг хэт том байна', 'Жижиг хэмжээтэй зураг сонгоно уу.');
+      return;
+    }
+
+    const mimeType = asset.mimeType || 'image/jpeg';
+    setImages((current) => [...current, { uri: asset.uri, dataUrl: `data:${mimeType};base64,${asset.base64}` }]);
+  }
+
+  function removeImage(index) {
+    setImages((current) => current.filter((_image, imageIndex) => imageIndex !== index));
+  }
+
+  async function submitRequest() {
+    if (!currentUser?._id) {
+      Alert.alert('Нэвтрэлт хэрэгтэй', 'Хүсэлт илгээхийн тулд эхлээд нэвтэрнэ үү.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await apiPost('/api/requests', {
+        title,
+        desc,
+        category,
+        district,
+        khoroo,
+        address,
+        urgent,
+        anonymous,
+        requesterName: currentUser?.fullName || '',
+        createdBy: currentUser?._id || null,
+        images: images.map((image) => image.dataUrl),
+      });
+      Alert.alert('Амжилттай', 'Таны хүсэлт хадгалагдлаа.');
+      router.replace('/(tabs)/requests');
+    } catch (error) {
+      Alert.alert('Хүсэлт илгээх боломжгүй', error.message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
@@ -194,10 +281,22 @@ export default function RequestNewScreen() {
             />
 
             <Text style={s.sectionLabel}>ЗУРАГ НЭМЭХ (СОНГОЛТОЙ)</Text>
-            <TouchableOpacity style={s.photoBox}>
+            <TouchableOpacity style={s.photoBox} onPress={pickImage}>
               <Ionicons name="camera-outline" size={28} color="#bbb" />
               <Text style={s.photoTxt}>Зураг оруулах</Text>
             </TouchableOpacity>
+            {images.length > 0 && (
+              <View style={s.previewRow}>
+                {images.map((image, index) => (
+                  <View key={image.uri} style={s.previewWrap}>
+                    <Image source={{ uri: image.uri }} style={s.previewImage} />
+                    <TouchableOpacity style={s.removeImageBtn} onPress={() => removeImage(index)}>
+                      <Ionicons name="close" size={14} color="#fff" />
+                    </TouchableOpacity>
+                  </View>
+                ))}
+              </View>
+            )}
             <Text style={s.photoHint}>Зургийг оруулснаар асуудал илүү хурдан шийдэгдэх магадлал өндөр.</Text>
           </>
         )}
@@ -212,9 +311,9 @@ export default function RequestNewScreen() {
               { label: 'Тайлбар', value: desc || '—' },
               { label: 'Дүүрэг / Хороо', value: `${district} • ${khoroo}` },
               { label: 'Нэмэлт', value: address || '—' },
-              { label: 'Зураг', value: 'Үгүй' },
+              { label: 'Зураг', value: images.length ? `${images.length} зураг` : 'Үгүй' },
               { label: 'Яаралтай', value: urgent ? 'Тийм' : 'Үгүй' },
-              { label: 'Нэр', value: anonymous ? 'Нууцлалтай' : 'Д. Энжин' },
+              { label: 'Нэр', value: anonymous ? 'Нууцлалтай' : (currentUser?.fullName || 'Нэргүй') },
             ].map((row, i, arr) => (
               <View key={row.label} style={[s.summaryRow, i === arr.length - 1 && { borderBottomWidth: 0 }]}>
                 <Text style={s.summaryLabel}>{row.label}</Text>
@@ -235,12 +334,12 @@ export default function RequestNewScreen() {
         )}
         <TouchableOpacity
           style={[s.nextBtn, step === 1 && !canNext1 && s.nextBtnDisabled, { flex: 1 }]}
-          onPress={() => step < 3 ? setStep(step + 1) : router.back()}
-          disabled={step === 1 && !canNext1}
+          onPress={() => step < 3 ? setStep(step + 1) : submitRequest()}
+          disabled={(step === 1 && !canNext1) || submitting}
           activeOpacity={0.85}
         >
           {step === 3
-            ? <><Ionicons name="send" size={15} color="#fff" /><Text style={s.nextBtnTxt}> Илгээх</Text></>
+            ? <><Ionicons name="send" size={15} color="#fff" /><Text style={s.nextBtnTxt}>{submitting ? ' Илгээж байна...' : ' Илгээх'}</Text></>
             : <Text style={s.nextBtnTxt}>Үргэлжлүүлэх →</Text>}
         </TouchableOpacity>
       </View>
@@ -318,6 +417,13 @@ const s = StyleSheet.create({
   },
   photoTxt: { fontSize: 14, color: '#bbb' },
   photoHint: { fontSize: 12, color: '#aaa', lineHeight: 17 },
+  previewRow: { flexDirection: 'row', gap: 8, marginBottom: 10 },
+  previewWrap: { position: 'relative' },
+  previewImage: { width: 78, height: 78, borderRadius: 10, backgroundColor: '#eee' },
+  removeImageBtn: {
+    position: 'absolute', right: -6, top: -6, width: 22, height: 22, borderRadius: 11,
+    backgroundColor: '#E53935', alignItems: 'center', justifyContent: 'center',
+  },
 
   summaryTitle: { fontSize: 16, fontWeight: '700', color: C.text, marginBottom: 14 },
   summaryRow: {

@@ -1,22 +1,23 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { View } from 'react-native';
-
-const C = { primary: '#3DBB6A', inactive: '#999', bg: '#fff' };
+import { useAppSettings } from '../../context/AppSettingsContext';
 
 export default function WorkerTabsLayout() {
+  const { colors, darkMode } = useAppSettings();
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: C.primary,
-        tabBarInactiveTintColor: C.inactive,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: darkMode ? '#8FA297' : '#999',
         tabBarStyle: {
-          backgroundColor: C.bg,
+          backgroundColor: colors.card,
           borderTopWidth: 1,
-          borderTopColor: '#E8F0EB',
-          height: 62,
-          paddingBottom: 8,
+          borderTopColor: colors.border,
+          height: 68,
+          paddingBottom: 14,
           paddingTop: 4,
         },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '500' },
@@ -43,9 +44,9 @@ export default function WorkerTabsLayout() {
           tabBarIcon: () => (
             <View style={{
               width: 50, height: 50, borderRadius: 25,
-              backgroundColor: C.primary, justifyContent: 'center', alignItems: 'center',
+              backgroundColor: colors.primary, justifyContent: 'center', alignItems: 'center',
               marginBottom: 16, elevation: 5,
-              shadowColor: C.primary, shadowOffset: { width: 0, height: 3 },
+              shadowColor: colors.primary, shadowOffset: { width: 0, height: 3 },
               shadowOpacity: 0.4, shadowRadius: 5,
             }}>
               <Ionicons name="add" size={28} color="#fff" />

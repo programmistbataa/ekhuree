@@ -8,11 +8,15 @@ import {
   Platform,
   ScrollView,
   StatusBar,
+  Alert,
+  Image,
 } from 'react-native';
 import { useState } from 'react';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { apiPost } from '../services/api';
+import { useAppSettings } from '../context/AppSettingsContext';
 
 const C = {
   primary: '#3DBB6A',
@@ -27,10 +31,34 @@ const C = {
 
 export default function LoginScreen() {
   const router = useRouter();
+  const { setCurrentUser } = useAppSettings();
   const [userType, setUserType] = useState('resident');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  async function handleLogin() {
+    if (!username.trim() || !password) {
+      Alert.alert('Алдаа', 'Нэвтрэх нэр болон нууц үгээ оруулна уу.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const result = await apiPost('/api/auth/login', {
+        identifier: username,
+        password,
+        userType,
+      });
+      setCurrentUser(result.user);
+      router.replace(userType === 'worker' ? '/(worker-tabs)/news' : '/(tabs)');
+    } catch (error) {
+      Alert.alert('Нэвтрэх боломжгүй', error.message);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <SafeAreaView style={s.safe}>
@@ -41,7 +69,7 @@ export default function LoginScreen() {
           {/* Logo */}
           <View style={s.logoWrap}>
             <View style={s.logoBox}>
-              <MaterialCommunityIcons name="leaf" size={34} color="#fff" />
+              <Image source={require('../assets/logo-color.png')} style={s.logoImage} resizeMode="contain" />
             </View>
             <Text style={s.appName}>eKhuree</Text>
             <Text style={s.appSub}>Хорооны үйлчилгээний цахим платформ</Text>
@@ -106,11 +134,12 @@ export default function LoginScreen() {
 
             {/* Button */}
             <TouchableOpacity
-              style={s.btn}
+              style={[s.btn, loading && s.btnDisabled]}
               activeOpacity={0.85}
-              onPress={() => router.replace(userType === 'worker' ? '/(worker-tabs)/news' : '/(tabs)')}
+              onPress={handleLogin}
+              disabled={loading}
             >
-              <Text style={s.btnTxt}>Нэвтрэх</Text>
+              <Text style={s.btnTxt}>{loading ? 'Нэвтэрч байна...' : 'Нэвтрэх'}</Text>
             </TouchableOpacity>
 
             {/* Register link */}
@@ -135,10 +164,12 @@ const s = StyleSheet.create({
   logoWrap: { alignItems: 'center', marginBottom: 24 },
   logoBox: {
     width: 68, height: 68, borderRadius: 18,
-    backgroundColor: C.primary, justifyContent: 'center', alignItems: 'center',
+    backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center',
     marginBottom: 10, elevation: 4,
     shadowColor: C.primary, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.3, shadowRadius: 6,
+    overflow: 'hidden',
   },
+  logoImage: { width: 68, height: 68 },
   appName: { fontSize: 24, fontWeight: '700', color: C.textMain },
   appSub: { fontSize: 12.5, color: C.primary, marginTop: 3, textAlign: 'center' },
 
@@ -178,6 +209,7 @@ const s = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center', marginTop: 6, marginBottom: 16,
     elevation: 4, shadowColor: C.primary, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6,
   },
+  btnDisabled: { opacity: 0.7 },
   btnTxt: { color: '#fff', fontSize: 16, fontWeight: '700' },
 
   linkRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },

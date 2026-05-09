@@ -10,11 +10,14 @@ import {
   StatusBar,
   Modal,
   FlatList,
+  Alert,
+  Image,
 } from 'react-native';
 import { useState } from 'react';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { apiPost } from '../services/api';
 
 const C = {
   primary: '#3DBB6A',
@@ -73,12 +76,45 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
   const [showPw, setShowPw] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const GENDERS = [
     { key: 'male', label: 'Эрэгтэй' },
     { key: 'female', label: 'Эмэгтэй' },
     { key: 'other', label: 'Бусад' },
   ];
+
+  async function handleRegister() {
+    if (!fullName.trim() || !password || (!phone.trim() && !email.trim())) {
+      Alert.alert('Алдаа', 'Нэр, нууц үг, утас эсвэл и-мэйлээ оруулна уу.');
+      return;
+    }
+
+    if (password !== confirmPw) {
+      Alert.alert('Алдаа', 'Нууц үг давталт таарахгүй байна.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await apiPost('/api/auth/register', {
+        userType,
+        fullName,
+        gender,
+        phone,
+        email,
+        district,
+        khoroo,
+        password,
+      });
+      Alert.alert('Амжилттай', 'Бүртгэл үүслээ. Одоо нэвтэрнэ үү.');
+      router.back();
+    } catch (error) {
+      Alert.alert('Бүртгэх боломжгүй', error.message);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <SafeAreaView style={s.safe}>
@@ -89,7 +125,7 @@ export default function RegisterScreen() {
           {/* Header */}
           <View style={s.logoWrap}>
             <View style={s.logoBox}>
-              <MaterialCommunityIcons name="leaf" size={34} color="#fff" />
+              <Image source={require('../assets/logo-color.png')} style={s.logoImage} resizeMode="contain" />
             </View>
             <Text style={s.title}>Бүртгүүлэх</Text>
             <Text style={s.titleSub}>eKhuree-ийн нийгэмлэгт нэгдээрэй</Text>
@@ -218,8 +254,8 @@ export default function RegisterScreen() {
             </View>
 
             {/* Button */}
-            <TouchableOpacity style={s.btn} activeOpacity={0.85}>
-              <Text style={s.btnTxt}>Бүртгүүлэх</Text>
+            <TouchableOpacity style={[s.btn, loading && s.btnDisabled]} activeOpacity={0.85} onPress={handleRegister} disabled={loading}>
+              <Text style={s.btnTxt}>{loading ? 'Бүртгэж байна...' : 'Бүртгүүлэх'}</Text>
             </TouchableOpacity>
 
             {/* Login link */}
@@ -244,10 +280,12 @@ const s = StyleSheet.create({
   logoWrap: { alignItems: 'center', marginBottom: 24 },
   logoBox: {
     width: 68, height: 68, borderRadius: 18,
-    backgroundColor: C.primary, justifyContent: 'center', alignItems: 'center',
+    backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center',
     marginBottom: 10, elevation: 4,
     shadowColor: C.primary, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.3, shadowRadius: 6,
+    overflow: 'hidden',
   },
+  logoImage: { width: 68, height: 68 },
   title: { fontSize: 24, fontWeight: '700', color: C.textMain },
   titleSub: { fontSize: 12.5, color: C.primary, marginTop: 3 },
 
@@ -317,6 +355,7 @@ const s = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center', marginTop: 6, marginBottom: 16,
     elevation: 4, shadowColor: C.primary, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 6,
   },
+  btnDisabled: { opacity: 0.7 },
   btnTxt: { color: '#fff', fontSize: 16, fontWeight: '700' },
 
   linkRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },

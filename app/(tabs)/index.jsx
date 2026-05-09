@@ -1,7 +1,10 @@
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, StatusBar } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { useAppSettings } from '../../context/AppSettingsContext';
+import { apiGet } from '../../services/api';
 
 const C = {
   primary: '#3DBB6A',
@@ -47,16 +50,64 @@ const NEWS = [
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { colors, fontScale, currentUser } = useAppSettings();
+  const [requests, setRequests] = useState([]);
+  const theme = useMemo(() => ({ ...C, ...colors }), [colors]);
+  const s = useMemo(() => createStyles(theme, fontScale), [theme, fontScale]);
+  const displayName = currentUser?.fullName?.trim() || 'Хэрэглэгч';
+  const userDistrict = currentUser?.district || 'Таны дүүрэг';
+  const userKhoroo = currentUser?.khoroo || 'Таны хороо';
+  const activeRequests = requests.filter((item) => item.status !== 'resolved').length;
+  const stats = [
+    { icon: 'newspaper-outline', val: `${NEWS.length} шинэ`, label: 'Мэдээ' },
+    { icon: 'recycle', val: '0 кг', label: 'Дахивар', material: true },
+    { icon: 'document-text-outline', val: `${activeRequests} идэвхтэй`, label: 'Хүсэлт' },
+  ];
+  const schedule = SCHEDULE.map((item) => ({
+    ...item,
+    location: item.id === 1
+      ? `${userKhoroo}, засварын бүс`
+      : `${userDistrict} • ${userKhoroo}`,
+  }));
+
+  useEffect(() => {
+    let alive = true;
+
+    async function loadRequests() {
+      if (!currentUser?._id) {
+        setRequests([]);
+        return;
+      }
+
+      try {
+        const data = await apiGet(`/api/requests?createdBy=${encodeURIComponent(currentUser._id)}`);
+        if (alive) {
+          setRequests(data);
+        }
+      } catch (_error) {
+        if (alive) {
+          setRequests([]);
+        }
+      }
+    }
+
+    loadRequests();
+    const timer = setInterval(loadRequests, 5000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [currentUser?._id]);
 
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
-      <StatusBar barStyle="light-content" backgroundColor={C.primary} />
+      <StatusBar barStyle="light-content" backgroundColor={theme.primary} />
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Green header */}
         <View style={s.header}>
           <View>
             <Text style={s.greet}>Сайн байна уу 🌟</Text>
-            <Text style={s.name}>Д. Энжин</Text>
+            <Text style={s.name}>{displayName}</Text>
           </View>
           <TouchableOpacity style={s.requestBtn} onPress={() => router.push('/request-new')}>
             <Ionicons name="add" size={16} color="#fff" />
@@ -66,15 +117,11 @@ export default function HomeScreen() {
 
         {/* Stats */}
         <View style={s.statsRow}>
-          {[
-            { icon: 'newspaper-outline', val: '12 шинэ', label: 'Мэдээ' },
-            { icon: 'recycle', val: '45.5 кг', label: 'Дахивар', material: true },
-            { icon: 'document-text-outline', val: '2 идэвхтэй', label: 'Хүсэлт' },
-          ].map((item, i) => (
+          {stats.map((item, i) => (
             <View key={i} style={s.statCard}>
               {item.material
-                ? <MaterialCommunityIcons name={item.icon} size={22} color={C.primary} />
-                : <Ionicons name={item.icon} size={22} color={C.primary} />}
+                ? <MaterialCommunityIcons name={item.icon} size={22} color={theme.primary} />
+                : <Ionicons name={item.icon} size={22} color={theme.primary} />}
               <Text style={s.statVal}>{item.val}</Text>
               <Text style={s.statLabel}>{item.label}</Text>
             </View>
@@ -85,7 +132,7 @@ export default function HomeScreen() {
           {/* Schedule */}
           <View style={s.section}>
             <Text style={s.sectionTitle}>Тасалдлын хуваарь</Text>
-            {SCHEDULE.map((item) => (
+            {schedule.map((item) => (
               <View key={item.id} style={s.schedCard}>
                 <View style={s.schedTop}>
                   <View style={[s.schedIcon, { backgroundColor: item.iconBg }]}>
@@ -99,9 +146,9 @@ export default function HomeScreen() {
                   </View>
                 </View>
                 <View style={s.schedInfo}>
-                  <Row icon="time-outline" text={`${item.date}  ${item.time}`} />
-                  <Row icon="location-outline" text={item.location} />
-                  <Row icon="information-circle-outline" text={item.type} />
+                  <Row icon="time-outline" text={`${item.date}  ${item.time}`} colors={theme} scale={fontScale} />
+                  <Row icon="location-outline" text={item.location} colors={theme} scale={fontScale} />
+                  <Row icon="information-circle-outline" text={item.type} colors={theme} scale={fontScale} />
                 </View>
               </View>
             ))}
@@ -134,47 +181,48 @@ export default function HomeScreen() {
   );
 }
 
-function Row({ icon, text }) {
+function Row({ icon, text, colors, scale }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
-      <Ionicons name={icon} size={13} color="#999" style={{ marginRight: 5 }} />
-      <Text style={{ fontSize: 12, color: '#666' }}>{text}</Text>
+      <Ionicons name={icon} size={13} color={colors.sub} style={{ marginRight: 5 }} />
+      <Text style={{ fontSize: 12 * scale, color: colors.sub }}>{text}</Text>
     </View>
   );
 }
 
-const s = StyleSheet.create({
+function createStyles(C, scale) {
+  return StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.primary },
   header: {
     backgroundColor: C.primary, flexDirection: 'row', justifyContent: 'space-between',
     alignItems: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 20,
   },
-  greet: { color: 'rgba(255,255,255,0.85)', fontSize: 13 },
-  name: { color: '#fff', fontSize: 22, fontWeight: '700', marginTop: 2 },
+  greet: { color: 'rgba(255,255,255,0.85)', fontSize: 13 * scale },
+  name: { color: '#fff', fontSize: 22 * scale, fontWeight: '700', marginTop: 2 },
   requestBtn: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: C.orange,
     paddingHorizontal: 14, paddingVertical: 9, borderRadius: 20, gap: 5,
   },
-  requestBtnTxt: { color: '#fff', fontSize: 13, fontWeight: '600' },
+  requestBtnTxt: { color: '#fff', fontSize: 13 * scale, fontWeight: '600' },
 
   statsRow: {
     flexDirection: 'row', backgroundColor: C.primary,
     paddingHorizontal: 16, paddingBottom: 16, gap: 10,
   },
   statCard: {
-    flex: 1, backgroundColor: '#fff', borderRadius: 14, paddingVertical: 14,
+    flex: 1, backgroundColor: C.card, borderRadius: 14, paddingVertical: 14,
     alignItems: 'center', gap: 4,
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 6, elevation: 3,
   },
-  statVal: { fontSize: 14, fontWeight: '700', color: C.text },
-  statLabel: { fontSize: 11, color: C.sub },
+  statVal: { fontSize: 14 * scale, fontWeight: '700', color: C.text },
+  statLabel: { fontSize: 11 * scale, color: C.sub },
 
-  body: { backgroundColor: '#F4FAF6', flex: 1, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24 },
+  body: { backgroundColor: C.bg, flex: 1, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24 },
 
   section: { marginBottom: 20 },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: C.text, marginBottom: 10 },
-  seeAll: { fontSize: 13, color: C.primary, fontWeight: '600' },
+  sectionTitle: { fontSize: 16 * scale, fontWeight: '700', color: C.text, marginBottom: 10 },
+  seeAll: { fontSize: 13 * scale, color: C.primary, fontWeight: '600' },
 
   schedCard: {
     backgroundColor: C.card, borderRadius: 14, padding: 14, marginBottom: 10,
@@ -183,10 +231,10 @@ const s = StyleSheet.create({
   },
   schedTop: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 },
   schedIcon: { width: 38, height: 38, borderRadius: 10, justifyContent: 'center', alignItems: 'center' },
-  schedTitle: { fontSize: 14, fontWeight: '600', color: C.text, flex: 1 },
+  schedTitle: { fontSize: 14 * scale, fontWeight: '600', color: C.text, flex: 1 },
   schedInfo: { marginLeft: 48 },
-  badge: { backgroundColor: '#E8F8EE', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
-  badgeTxt: { fontSize: 11, color: C.primary, fontWeight: '600' },
+  badge: { backgroundColor: C.soft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+  badgeTxt: { fontSize: 11 * scale, color: C.primary, fontWeight: '600' },
 
   newsCard: {
     backgroundColor: C.card, borderRadius: 14, padding: 14, marginBottom: 10,
@@ -195,7 +243,8 @@ const s = StyleSheet.create({
   newsTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   newsCat: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
   newsCatTxt: { fontSize: 11, fontWeight: '600' },
-  newsDate: { fontSize: 11, color: C.sub },
-  newsTitle: { fontSize: 14, fontWeight: '600', color: C.text, marginBottom: 4 },
-  newsDesc: { fontSize: 12.5, color: C.sub, lineHeight: 18 },
-});
+  newsDate: { fontSize: 11 * scale, color: C.sub },
+  newsTitle: { fontSize: 14 * scale, fontWeight: '600', color: C.text, marginBottom: 4 },
+  newsDesc: { fontSize: 12.5 * scale, color: C.sub, lineHeight: 18 * scale },
+  });
+}

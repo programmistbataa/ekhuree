@@ -1,7 +1,8 @@
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, TextInput, StatusBar } from 'react-native';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAppSettings } from '../../context/AppSettingsContext';
 
 const C = {
   primary: '#3DBB6A', bg: '#F4FAF6', card: '#fff',
@@ -51,6 +52,10 @@ const NEWS = [
 export default function NewsScreen() {
   const [activeCat, setActiveCat] = useState('Бүгд');
   const [search, setSearch] = useState('');
+  const { colors, fontScale, currentUser } = useAppSettings();
+  const theme = useMemo(() => ({ ...C, ...colors }), [colors]);
+  const s = useMemo(() => createStyles(theme, fontScale), [theme, fontScale]);
+  const locationLabel = [currentUser?.district, currentUser?.khoroo].filter(Boolean).join(' • ') || 'Таны хороо';
 
   const filtered = NEWS.filter((n) => {
     const matchCat = activeCat === 'Бүгд' || n.cat === activeCat;
@@ -60,23 +65,23 @@ export default function NewsScreen() {
 
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
-      <StatusBar barStyle="light-content" backgroundColor={C.primary} />
+      <StatusBar barStyle="light-content" backgroundColor={theme.primary} />
 
       {/* Header */}
       <View style={s.header}>
         <View>
           <Text style={s.headerTitle}>Мэдээ & Зар</Text>
-          <Text style={s.headerSub}>Баянзүрх • 12-р хороо</Text>
+          <Text style={s.headerSub}>{locationLabel}</Text>
         </View>
       </View>
 
       {/* Search */}
       <View style={s.searchWrap}>
-        <Ionicons name="search-outline" size={16} color="#aaa" style={{ marginRight: 8 }} />
+        <Ionicons name="search-outline" size={16} color={theme.sub} style={{ marginRight: 8 }} />
         <TextInput
           style={s.searchInput}
           placeholder="Мэдээ хайх..."
-          placeholderTextColor="#bbb"
+          placeholderTextColor={theme.sub}
           value={search}
           onChangeText={setSearch}
         />
@@ -114,7 +119,7 @@ export default function NewsScreen() {
                     </View>
                     {item.urgent && (
                       <View style={s.urgentBadge}>
-                        <Ionicons name="alert-circle" size={11} color={C.urgent} />
+                        <Ionicons name="alert-circle" size={11} color={theme.urgent} />
                         <Text style={s.urgentTxt}>Яаралтай</Text>
                       </View>
                     )}
@@ -132,18 +137,19 @@ export default function NewsScreen() {
   );
 }
 
-const s = StyleSheet.create({
+function createStyles(C, scale) {
+  return StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.primary },
   header: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 },
-  headerTitle: { color: '#fff', fontSize: 20, fontWeight: '700' },
-  headerSub: { color: 'rgba(255,255,255,0.8)', fontSize: 13, marginTop: 2 },
+  headerTitle: { color: '#fff', fontSize: 20 * scale, fontWeight: '700' },
+  headerSub: { color: 'rgba(255,255,255,0.8)', fontSize: 13 * scale, marginTop: 2 },
 
   searchWrap: {
-    flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff',
+    flexDirection: 'row', alignItems: 'center', backgroundColor: C.card,
     marginHorizontal: 16, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10,
-    marginBottom: 10,
+    marginBottom: 10, borderWidth: 1, borderColor: C.border,
   },
-  searchInput: { flex: 1, fontSize: 14, color: '#222' },
+  searchInput: { flex: 1, fontSize: 14 * scale, color: C.text },
 
   catScroll: { backgroundColor: C.primary, maxHeight: 48 },
   catContent: { paddingHorizontal: 14, paddingBottom: 10, gap: 8, alignItems: 'center' },
@@ -151,8 +157,8 @@ const s = StyleSheet.create({
     paddingHorizontal: 16, paddingVertical: 7, borderRadius: 20,
     backgroundColor: 'rgba(255,255,255,0.2)',
   },
-  catChipOn: { backgroundColor: '#fff' },
-  catTxt: { fontSize: 13, color: 'rgba(255,255,255,0.9)', fontWeight: '500' },
+  catChipOn: { backgroundColor: C.card },
+  catTxt: { fontSize: 13 * scale, color: 'rgba(255,255,255,0.9)', fontWeight: '500' },
   catTxtOn: { color: C.primary, fontWeight: '700' },
 
   list: { flex: 1, backgroundColor: C.bg },
@@ -165,13 +171,14 @@ const s = StyleSheet.create({
   iconCircle: { width: 42, height: 42, borderRadius: 21, justifyContent: 'center', alignItems: 'center' },
   badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 5, flexWrap: 'wrap' },
   catBadge: { borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 },
-  catBadgeTxt: { fontSize: 11, fontWeight: '600' },
+  catBadgeTxt: { fontSize: 11 * scale, fontWeight: '600' },
   urgentBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 3,
     backgroundColor: '#FEECEB', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2,
   },
-  urgentTxt: { fontSize: 11, color: C.urgent, fontWeight: '600' },
-  date: { fontSize: 11, color: C.sub, marginLeft: 'auto' },
-  cardTitle: { fontSize: 14, fontWeight: '600', color: C.text, marginBottom: 4 },
-  cardDesc: { fontSize: 12.5, color: C.sub, lineHeight: 18 },
-});
+  urgentTxt: { fontSize: 11 * scale, color: C.urgent, fontWeight: '600' },
+  date: { fontSize: 11 * scale, color: C.sub, marginLeft: 'auto' },
+  cardTitle: { fontSize: 14 * scale, fontWeight: '600', color: C.text, marginBottom: 4 },
+  cardDesc: { fontSize: 12.5 * scale, color: C.sub, lineHeight: 18 * scale },
+  });
+}

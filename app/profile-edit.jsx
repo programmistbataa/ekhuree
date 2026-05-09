@@ -1,11 +1,13 @@
 import {
   View, Text, TextInput, TouchableOpacity, ScrollView,
-  StyleSheet, StatusBar, Modal, FlatList,
+  StyleSheet, StatusBar, Modal, FlatList, Alert,
 } from 'react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { apiPatch } from '../services/api';
+import { useAppSettings } from '../context/AppSettingsContext';
 
 const C = {
   primary: '#3DBB6A', bg: '#F4FAF6', card: '#fff',
@@ -50,16 +52,86 @@ function Dropdown({ label, value, options, onSelect }) {
 
 export default function ProfileEditScreen() {
   const router = useRouter();
-  const [fullName, setFullName] = useState('Д. Энжин');
-  const [phone, setPhone] = useState('+976 9999 9999');
-  const [email, setEmail] = useState('as');
+  const { currentUser, setCurrentUser } = useAppSettings();
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [gender, setGender] = useState('Бусад');
   const [district, setDistrict] = useState('Баянзүрх');
-  const [khoroo, setKhoroo] = useState('12-р хороо');
+  const [khoroo, setKhoroo] = useState('1-р хороо');
   const [currentPw, setCurrentPw] = useState('');
   const [newPw, setNewPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
   const [showPw, setShowPw] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [savingPw, setSavingPw] = useState(false);
+
+  useEffect(() => {
+    if (!currentUser) {
+      return;
+    }
+
+    setFullName(currentUser.fullName || '');
+    setPhone(currentUser.phone || '');
+    setEmail(currentUser.email || '');
+    setGender(currentUser.gender || 'Бусад');
+    setDistrict(currentUser.district || 'Баянзүрх');
+    setKhoroo(currentUser.khoroo || '1-р хороо');
+  }, [currentUser]);
+  const avatarInitial = (fullName.trim()[0] || 'Х').toUpperCase();
+
+  async function saveProfile() {
+    if (!currentUser?._id) {
+      Alert.alert('Алдаа', 'Эхлээд нэвтэрнэ үү.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const result = await apiPatch(`/api/users/${currentUser._id}`, {
+        fullName,
+        phone,
+        email,
+        gender,
+        district,
+        khoroo,
+      });
+      setCurrentUser(result.user);
+      Alert.alert('Амжилттай', 'Профайл шинэчлэгдлээ.');
+    } catch (error) {
+      Alert.alert('Хадгалах боломжгүй', error.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function savePassword() {
+    if (!currentUser?._id) {
+      Alert.alert('Алдаа', 'Эхлээд нэвтэрнэ үү.');
+      return;
+    }
+
+    if (newPw !== confirmPw) {
+      Alert.alert('Алдаа', 'Шинэ нууц үг давталт таарахгүй байна.');
+      return;
+    }
+
+    setSavingPw(true);
+    try {
+      await apiPatch(`/api/users/${currentUser._id}/password`, {
+        currentPassword: currentPw,
+        newPassword: newPw,
+      });
+      setCurrentPw('');
+      setNewPw('');
+      setConfirmPw('');
+      Alert.alert('Амжилттай', 'Нууц үг шинэчлэгдлээ.');
+    } catch (error) {
+      Alert.alert('Нууц үг солих боломжгүй', error.message);
+    } finally {
+      setSavingPw(false);
+    }
+  }
 
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
@@ -81,7 +153,7 @@ export default function ProfileEditScreen() {
         {/* Avatar */}
         <View style={s.avatarSection}>
           <View style={s.avatar}>
-            <Text style={s.avatarTxt}>Д</Text>
+            <Text style={s.avatarTxt}>{avatarInitial}</Text>
           </View>
           <TouchableOpacity style={s.changePhoto}>
             <Ionicons name="camera-outline" size={14} color={C.primary} />
@@ -134,9 +206,9 @@ export default function ProfileEditScreen() {
             </View>
           </View>
 
-          <TouchableOpacity style={s.saveBtn} activeOpacity={0.85}>
+          <TouchableOpacity style={[s.saveBtn, saving && s.saveBtnDisabled]} activeOpacity={0.85} onPress={saveProfile} disabled={saving}>
             <Ionicons name="save-outline" size={16} color="#fff" />
-            <Text style={s.saveBtnTxt}> Хадгалах</Text>
+            <Text style={s.saveBtnTxt}>{saving ? ' Хадгалж байна...' : ' Хадгалах'}</Text>
           </TouchableOpacity>
         </View>
 
@@ -168,8 +240,8 @@ export default function ProfileEditScreen() {
             <TextInput style={s.input} value={confirmPw} onChangeText={setConfirmPw} secureTextEntry={!showPw} autoCapitalize="none" />
           </Field>
 
-          <TouchableOpacity style={s.saveBtn} activeOpacity={0.85}>
-            <Text style={s.saveBtnTxt}>Нууц үг шинэчлэх</Text>
+          <TouchableOpacity style={[s.saveBtn, savingPw && s.saveBtnDisabled]} activeOpacity={0.85} onPress={savePassword} disabled={savingPw}>
+            <Text style={s.saveBtnTxt}>{savingPw ? 'Шинэчилж байна...' : 'Нууц үг шинэчлэх'}</Text>
           </TouchableOpacity>
         </View>
 
@@ -249,6 +321,7 @@ const s = StyleSheet.create({
     alignItems: 'center', flexDirection: 'row', justifyContent: 'center',
     marginTop: 4,
   },
+  saveBtnDisabled: { opacity: 0.7 },
   saveBtnTxt: { color: '#fff', fontSize: 15, fontWeight: '700' },
 
   pwRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },

@@ -1,7 +1,8 @@
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, StatusBar } from 'react-native';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAppSettings } from '../../context/AppSettingsContext';
 
 const C = {
   primary: '#3DBB6A', primaryDark: '#2A9D5A', bg: '#F4FAF6',
@@ -37,6 +38,9 @@ const WEIGHTS = [1, 2, 5, 10, 20];
 export default function RecyclingScreen() {
   const [material, setMaterial] = useState('plastic');
   const [weightIdx, setWeightIdx] = useState(1);
+  const { colors, fontScale } = useAppSettings();
+  const theme = useMemo(() => ({ ...C, ...colors, primaryDark: colors.primary }), [colors]);
+  const s = useMemo(() => createStyles(theme, fontScale), [theme, fontScale]);
 
   const weight = WEIGHTS[weightIdx];
   const co2 = (weight * 2.5).toFixed(1);
@@ -44,7 +48,7 @@ export default function RecyclingScreen() {
 
   return (
     <SafeAreaView style={s.safe} edges={['top']}>
-      <StatusBar barStyle="light-content" backgroundColor={C.primaryDark} />
+      <StatusBar barStyle="light-content" backgroundColor={theme.primaryDark} />
       <ScrollView showsVerticalScrollIndicator={false}>
 
         {/* Header */}
@@ -59,7 +63,7 @@ export default function RecyclingScreen() {
             <View style={s.cardHeader}>
               <View style={s.cardHeaderLeft}>
                 <View style={s.recycleIcon}>
-                  <MaterialCommunityIcons name="recycle" size={20} color={C.primary} />
+                  <MaterialCommunityIcons name="recycle" size={20} color={theme.primary} />
                 </View>
                 <Text style={s.cardTitle}>Миний дахивар</Text>
               </View>
@@ -105,7 +109,7 @@ export default function RecyclingScreen() {
               <MaterialCommunityIcons name="leaf" size={16} color={C.primary} />
               <Text style={s.infoTxt}>
                 {' '}Ta {weight} кг {curMat?.label.toLowerCase()} дахивар тушаавал ойролцоогоор{' '}
-                <Text style={{ fontWeight: '700', color: C.primary }}>{co2} кг CO₂</Text>-ийн ялгарлыг хэмнэх боломжтой.
+                <Text style={{ fontWeight: '700', color: theme.primary }}>{co2} кг CO₂</Text>-ийн ялгарлыг хэмнэх боломжтой.
               </Text>
             </View>
             <Text style={s.matSub}>{curMat?.sub}</Text>
@@ -114,7 +118,7 @@ export default function RecyclingScreen() {
           {/* Collection schedule */}
           <View style={s.section}>
             <View style={s.sectionHeader}>
-              <MaterialCommunityIcons name="recycle" size={18} color={C.primary} />
+              <MaterialCommunityIcons name="recycle" size={18} color={theme.primary} />
               <Text style={s.sectionTitle}> Хог авах хуваарь</Text>
             </View>
             {SCHEDULE.map((item, i) => (
@@ -139,7 +143,7 @@ export default function RecyclingScreen() {
           {/* Collection points */}
           <View style={s.section}>
             <View style={s.sectionHeader}>
-              <Ionicons name="location-outline" size={18} color={C.primary} />
+              <Ionicons name="location-outline" size={18} color={theme.primary} />
               <Text style={s.sectionTitle}> Дахивар авах цэгүүд</Text>
             </View>
             {POINTS.map((pt, i) => (
@@ -165,11 +169,12 @@ export default function RecyclingScreen() {
   );
 }
 
-const s = StyleSheet.create({
+function createStyles(C, scale) {
+  return StyleSheet.create({
   safe: { flex: 1, backgroundColor: C.primaryDark },
   header: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 20 },
-  headerTitle: { color: '#fff', fontSize: 22, fontWeight: '700' },
-  headerSub: { color: 'rgba(255,255,255,0.8)', fontSize: 13, marginTop: 3 },
+  headerTitle: { color: '#fff', fontSize: 22 * scale, fontWeight: '700' },
+  headerSub: { color: 'rgba(255,255,255,0.8)', fontSize: 13 * scale, marginTop: 3 },
 
   body: { backgroundColor: C.bg, borderTopLeftRadius: 0, flex: 1, padding: 16, gap: 16 },
 
@@ -180,43 +185,43 @@ const s = StyleSheet.create({
   },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
   cardHeaderLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  recycleIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#E8F8EE', justifyContent: 'center', alignItems: 'center' },
-  cardTitle: { fontSize: 15, fontWeight: '700', color: C.text },
-  co2Btn: { backgroundColor: '#E8F8EE', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
-  co2BtnTxt: { fontSize: 11, color: C.primary, fontWeight: '600' },
+  recycleIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.soft, justifyContent: 'center', alignItems: 'center' },
+  cardTitle: { fontSize: 15 * scale, fontWeight: '700', color: C.text },
+  co2Btn: { backgroundColor: C.soft, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
+  co2BtnTxt: { fontSize: 11 * scale, color: C.primary, fontWeight: '600' },
 
-  fieldLabel: { fontSize: 12, fontWeight: '600', color: C.sub, marginBottom: 8 },
+  fieldLabel: { fontSize: 12 * scale, fontWeight: '600', color: C.sub, marginBottom: 8 },
 
   matChip: {
     paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20,
-    borderWidth: 1.5, borderColor: C.border, backgroundColor: '#F3FAF6',
+    borderWidth: 1.5, borderColor: C.border, backgroundColor: C.soft,
   },
-  matChipOn: { borderColor: C.primary, backgroundColor: '#E8F8EE' },
-  matTxt: { fontSize: 13, color: C.sub, fontWeight: '500' },
+  matChipOn: { borderColor: C.primary, backgroundColor: C.soft },
+  matTxt: { fontSize: 13 * scale, color: C.sub, fontWeight: '500' },
   matTxtOn: { color: C.primary, fontWeight: '600' },
 
   weightRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  weightVal: { fontSize: 15, fontWeight: '700', color: C.primary },
+  weightVal: { fontSize: 15 * scale, fontWeight: '700', color: C.primary },
 
   weightBtns: { flexDirection: 'row', gap: 8, marginBottom: 14 },
   wBtn: {
     flex: 1, paddingVertical: 8, borderRadius: 10, borderWidth: 1.5,
-    borderColor: C.border, backgroundColor: '#F3FAF6', alignItems: 'center',
+    borderColor: C.border, backgroundColor: C.soft, alignItems: 'center',
   },
-  wBtnOn: { borderColor: C.primary, backgroundColor: '#E8F8EE' },
-  wBtnTxt: { fontSize: 13, color: C.sub, fontWeight: '500' },
+  wBtnOn: { borderColor: C.primary, backgroundColor: C.soft },
+  wBtnTxt: { fontSize: 13 * scale, color: C.sub, fontWeight: '500' },
   wBtnTxtOn: { color: C.primary, fontWeight: '700' },
 
   infoBox: {
-    flexDirection: 'row', backgroundColor: '#F0FBF4', borderRadius: 10,
+    flexDirection: 'row', backgroundColor: C.soft, borderRadius: 10,
     padding: 12, marginBottom: 8, borderLeftWidth: 3, borderLeftColor: C.primary,
   },
-  infoTxt: { fontSize: 12.5, color: C.text, flex: 1, lineHeight: 18 },
-  matSub: { fontSize: 11, color: '#aaa' },
+  infoTxt: { fontSize: 12.5 * scale, color: C.text, flex: 1, lineHeight: 18 * scale },
+  matSub: { fontSize: 11 * scale, color: C.sub },
 
   section: { gap: 8 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: C.text },
+  sectionTitle: { fontSize: 15 * scale, fontWeight: '700', color: C.text },
 
   schedCard: {
     flexDirection: 'row', alignItems: 'center', backgroundColor: C.card,
@@ -224,18 +229,19 @@ const s = StyleSheet.create({
     borderWidth: 1, borderColor: C.border,
   },
   dayBox: { width: 56, paddingVertical: 8, borderRadius: 10, alignItems: 'center' },
-  dayTxt: { fontSize: 13, fontWeight: '700' },
-  schedTime: { fontSize: 12.5, color: C.sub, fontWeight: '500' },
+  dayTxt: { fontSize: 13 * scale, fontWeight: '700' },
+  schedTime: { fontSize: 12.5 * scale, color: C.sub, fontWeight: '500' },
 
   typeTag: { borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 },
-  typeTxt: { fontSize: 11, fontWeight: '600' },
+  typeTxt: { fontSize: 11 * scale, fontWeight: '600' },
 
   pointCard: {
     backgroundColor: C.card, borderRadius: 12, padding: 12,
     borderWidth: 1, borderColor: C.border,
   },
   pointTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 3 },
-  pointName: { fontSize: 13, fontWeight: '700', color: C.text, flex: 1 },
-  pointHours: { fontSize: 11, color: C.primary, fontWeight: '500' },
-  pointLoc: { fontSize: 12, color: C.sub },
-});
+  pointName: { fontSize: 13 * scale, fontWeight: '700', color: C.text, flex: 1 },
+  pointHours: { fontSize: 11 * scale, color: C.primary, fontWeight: '500' },
+  pointLoc: { fontSize: 12 * scale, color: C.sub },
+  });
+}

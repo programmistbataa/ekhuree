@@ -1,12 +1,16 @@
 import Constants from 'expo-constants';
 
 function getApiBaseUrl() {
-  if (process.env.EXPO_PUBLIC_API_BASE_URL) {
-    return process.env.EXPO_PUBLIC_API_BASE_URL;
+  const configuredUrl = process.env.EXPO_PUBLIC_API_BASE_URL?.trim();
+  if (configuredUrl) {
+    return configuredUrl;
   }
 
-  const hostUri = Constants.expoConfig?.hostUri || Constants.manifest2?.extra?.expoClient?.hostUri;
-  const host = hostUri?.split(':')?.[0];
+  const hostUri =
+    Constants.expoConfig?.hostUri ||
+    Constants.manifest2?.extra?.expoClient?.hostUri ||
+    Constants.manifest?.debuggerHost;
+  const host = hostUri?.replace(/^https?:\/\//, '').split(':')?.[0];
 
   if (host) {
     return `http://${host}:4000`;

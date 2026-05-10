@@ -76,7 +76,7 @@ function StepIndicator({ current }) {
 
 export default function RequestNewScreen() {
   const router = useRouter();
-  const { currentUser } = useAppSettings();
+  const { currentUser, tr } = useAppSettings();
   const [step, setStep] = useState(1);
   const [category, setCategory] = useState('Бусад');
   const [title, setTitle] = useState('');
@@ -102,13 +102,13 @@ export default function RequestNewScreen() {
 
   async function pickImage() {
     if (images.length >= 3) {
-      Alert.alert('Хязгаар', '3 хүртэл зураг нэмэх боломжтой.');
+      Alert.alert(tr('Хязгаар'), tr('3 хүртэл зураг нэмэх боломжтой.'));
       return;
     }
 
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert('Зөвшөөрөл хэрэгтэй', 'Зураг сонгохын тулд gallery зөвшөөрөл өгнө үү.');
+      Alert.alert(tr('Зөвшөөрөл хэрэгтэй'), tr('Зураг сонгохын тулд gallery зөвшөөрөл өгнө үү.'));
       return;
     }
 
@@ -125,7 +125,7 @@ export default function RequestNewScreen() {
     }
 
     if (estimatedBase64Bytes(asset.base64) > MAX_IMAGE_BYTES) {
-      Alert.alert('Зураг хэт том байна', 'Жижиг хэмжээтэй зураг сонгоно уу.');
+      Alert.alert(tr('Зураг хэт том байна'), tr('Жижиг хэмжээтэй зураг сонгоно уу.'));
       return;
     }
 
@@ -139,7 +139,7 @@ export default function RequestNewScreen() {
 
   async function submitRequest() {
     if (!currentUser?._id) {
-      Alert.alert('Нэвтрэлт хэрэгтэй', 'Хүсэлт илгээхийн тулд эхлээд нэвтэрнэ үү.');
+      Alert.alert(tr('Нэвтрэлт хэрэгтэй'), tr('Хүсэлт илгээхийн тулд эхлээд нэвтэрнэ үү.'));
       return;
     }
 
@@ -158,10 +158,10 @@ export default function RequestNewScreen() {
         createdBy: currentUser?._id || null,
         images: images.map((image) => image.dataUrl),
       });
-      Alert.alert('Амжилттай', 'Таны хүсэлт хадгалагдлаа.');
+      Alert.alert(tr('Амжилттай'), tr('Таны хүсэлт хадгалагдлаа.'));
       router.replace('/(tabs)/requests');
     } catch (error) {
-      Alert.alert('Хүсэлт илгээх боломжгүй', error.message);
+      Alert.alert(tr('Хүсэлт илгээх боломжгүй'), error.message);
     } finally {
       setSubmitting(false);
     }
@@ -177,7 +177,7 @@ export default function RequestNewScreen() {
           <Ionicons name="arrow-back" size={22} color="#fff" />
         </TouchableOpacity>
         <View style={{ flex: 1, marginLeft: 12 }}>
-          <Text style={s.headerTitle}>Хүсэлт илгээх</Text>
+          <Text style={s.headerTitle}>{tr('Хүсэлт илгээх')}</Text>
           <Text style={s.headerSub}>{category}</Text>
         </View>
       </View>
@@ -189,7 +189,7 @@ export default function RequestNewScreen() {
         {/* ── Step 1 ── */}
         {step === 1 && (
           <>
-            <Text style={s.sectionLabel}>АНГИЛАЛ</Text>
+            <Text style={s.sectionLabel}>{tr('АНГИЛАЛ')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 20 }}>
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 {CATEGORIES.map((cat) => (
@@ -198,13 +198,13 @@ export default function RequestNewScreen() {
                     style={[s.catChip, category === cat && s.catChipOn]}
                     onPress={() => setCategory(cat)}
                   >
-                    <Text style={[s.catTxt, category === cat && s.catTxtOn]}>{cat}</Text>
+                    <Text style={[s.catTxt, category === cat && s.catTxtOn]}>{tr(cat)}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
             </ScrollView>
 
-            <Text style={s.sectionLabel}>АСУУДЛЫН ГАРЧИГ <Text style={{ color: C.orange }}>*</Text></Text>
+            <Text style={s.sectionLabel}>{tr('АСУУДЛЫН ГАРЧИГ')} <Text style={{ color: C.orange }}>*</Text></Text>
             <TextInput
               style={s.input}
               placeholder="Жишээз: Гудамжны гэрэл асахгүй байна"
@@ -213,10 +213,10 @@ export default function RequestNewScreen() {
               onChangeText={setTitle}
             />
 
-            <Text style={s.sectionLabel}>ДЭЛГЭРЭНГҮЙ ТАЙЛБАР</Text>
+            <Text style={s.sectionLabel}>{tr('ДЭЛГЭРЭНГҮЙ ТАЙЛБАР')}</Text>
             <TextInput
               style={[s.input, s.textarea]}
-              placeholder="Тохиолдсон асуудлаа дэлгэрэнгүй тайлбарлана уу..."
+              placeholder={tr('Тохиолдсон асуудлаа дэлгэрэнгүй тайлбарлана уу...')}
               placeholderTextColor={C.placeholder}
               value={desc}
               onChangeText={setDesc}
@@ -228,7 +228,7 @@ export default function RequestNewScreen() {
             <View style={s.toggleCard}>
               <View style={s.toggleRow}>
                 <Ionicons name="alert-circle-outline" size={18} color="#E53935" />
-                <Text style={s.toggleLabel}>Яаралтай</Text>
+                <Text style={s.toggleLabel}>{tr('Яаралтай')}</Text>
                 <Switch
                   value={urgent} onValueChange={setUrgent}
                   trackColor={{ false: '#ddd', true: '#FCCACA' }}
@@ -241,8 +241,8 @@ export default function RequestNewScreen() {
               <TouchableOpacity style={s.toggleRow} onPress={() => setAnonymous(!anonymous)}>
                 <Ionicons name="eye-off-outline" size={18} color={C.sub} />
                 <View style={{ flex: 1 }}>
-                  <Text style={s.toggleLabel}>Нууцлалтай илгээх</Text>
-                  <Text style={s.toggleDesc}>Таны нэр харагдахгүй</Text>
+                  <Text style={s.toggleLabel}>{tr('Нууцлалтай илгээх')}</Text>
+                  <Text style={s.toggleDesc}>{tr('Таны нэр харагдахгүй')}</Text>
                 </View>
                 <Switch
                   value={anonymous} onValueChange={setAnonymous}
@@ -257,33 +257,33 @@ export default function RequestNewScreen() {
         {/* ── Step 2 ── */}
         {step === 2 && (
           <>
-            <Text style={s.sectionLabel}>БАЙРШИЛ СОНГОХ</Text>
+            <Text style={s.sectionLabel}>{tr('БАЙРШИЛ СОНГОХ')}</Text>
             <View style={s.dropRow}>
               <View style={s.dropCol}>
-                <Text style={s.dropLabel}>Дүүрэг</Text>
+                <Text style={s.dropLabel}>{tr('Дүүрэг')}</Text>
                 <View style={s.dropWithIcon}>
                   <Ionicons name="location-outline" size={14} color={C.sub} style={{ marginRight: 4 }} />
-                  <Dropdown label="Дүүрэг" value={district} options={DISTRICTS} onSelect={setDistrict} />
+                  <Dropdown label={tr('Дүүрэг')} value={district} options={DISTRICTS} onSelect={setDistrict} />
                 </View>
               </View>
               <View style={s.dropCol}>
-                <Text style={s.dropLabel}>Хороо</Text>
-                <Dropdown label="Хороо" value={khoroo} options={KHOROOS} onSelect={setKhoroo} />
+                <Text style={s.dropLabel}>{tr('Хороо')}</Text>
+                <Dropdown label={tr('Хороо')} value={khoroo} options={KHOROOS} onSelect={setKhoroo} />
               </View>
             </View>
 
             <TextInput
               style={[s.input, { marginBottom: 20 }]}
-              placeholder="Байршлын нэмэлт тайлбар (байр, гудам...)"
+              placeholder={tr('Байршлын нэмэлт тайлбар (байр, гудам...)')}
               placeholderTextColor={C.placeholder}
               value={address}
               onChangeText={setAddress}
             />
 
-            <Text style={s.sectionLabel}>ЗУРАГ НЭМЭХ (СОНГОЛТОЙ)</Text>
+            <Text style={s.sectionLabel}>{tr('ЗУРАГ НЭМЭХ (СОНГОЛТОЙ)')}</Text>
             <TouchableOpacity style={s.photoBox} onPress={pickImage}>
               <Ionicons name="camera-outline" size={28} color="#bbb" />
-              <Text style={s.photoTxt}>Зураг оруулах</Text>
+              <Text style={s.photoTxt}>{tr('Зураг оруулах')}</Text>
             </TouchableOpacity>
             {images.length > 0 && (
               <View style={s.previewRow}>
@@ -297,23 +297,23 @@ export default function RequestNewScreen() {
                 ))}
               </View>
             )}
-            <Text style={s.photoHint}>Зургийг оруулснаар асуудал илүү хурдан шийдэгдэх магадлал өндөр.</Text>
+            <Text style={s.photoHint}>{tr('Зургийг оруулснаар асуудал илүү хурдан шийдэгдэх магадлал өндөр.')}</Text>
           </>
         )}
 
         {/* ── Step 3 ── */}
         {step === 3 && (
           <>
-            <Text style={s.summaryTitle}>Хүсэлтийн хураангуй</Text>
+            <Text style={s.summaryTitle}>{tr('Хүсэлтийн хураангуй')}</Text>
             {[
-              { label: 'Ангилал', value: category },
-              { label: 'Гарчиг', value: title },
-              { label: 'Тайлбар', value: desc || '—' },
-              { label: 'Дүүрэг / Хороо', value: `${district} • ${khoroo}` },
-              { label: 'Нэмэлт', value: address || '—' },
-              { label: 'Зураг', value: images.length ? `${images.length} зураг` : 'Үгүй' },
-              { label: 'Яаралтай', value: urgent ? 'Тийм' : 'Үгүй' },
-              { label: 'Нэр', value: anonymous ? 'Нууцлалтай' : (currentUser?.fullName || 'Нэргүй') },
+              { label: tr('Ангилал'), value: tr(category) },
+              { label: tr('Гарчиг'), value: title },
+              { label: tr('Тайлбар'), value: desc || '—' },
+              { label: tr('Дүүрэг / Хороо'), value: `${district} • ${khoroo}` },
+              { label: tr('Нэмэлт'), value: address || '—' },
+              { label: tr('Зураг'), value: images.length ? `${images.length} ${tr('зураг')}` : tr('Үгүй') },
+              { label: tr('Яаралтай'), value: urgent ? tr('Тийм') : tr('Үгүй') },
+              { label: tr('Нэр'), value: anonymous ? tr('Нууцлалтай') : (currentUser?.fullName || tr('Нэргүй')) },
             ].map((row, i, arr) => (
               <View key={row.label} style={[s.summaryRow, i === arr.length - 1 && { borderBottomWidth: 0 }]}>
                 <Text style={s.summaryLabel}>{row.label}</Text>
@@ -329,7 +329,7 @@ export default function RequestNewScreen() {
         {step > 1 && (
           <TouchableOpacity style={s.backBtnBottom} onPress={() => setStep(step - 1)}>
             <Ionicons name="arrow-back" size={16} color={C.sub} />
-            <Text style={s.backBtnTxt}> Буцах</Text>
+            <Text style={s.backBtnTxt}> {tr('Буцах')}</Text>
           </TouchableOpacity>
         )}
         <TouchableOpacity
@@ -339,8 +339,8 @@ export default function RequestNewScreen() {
           activeOpacity={0.85}
         >
           {step === 3
-            ? <><Ionicons name="send" size={15} color="#fff" /><Text style={s.nextBtnTxt}>{submitting ? ' Илгээж байна...' : ' Илгээх'}</Text></>
-            : <Text style={s.nextBtnTxt}>Үргэлжлүүлэх →</Text>}
+            ? <><Ionicons name="send" size={15} color="#fff" /><Text style={s.nextBtnTxt}>{submitting ? ` ${tr('Илгээж байна...')}` : ` ${tr('Илгээх')}`}</Text></>
+            : <Text style={s.nextBtnTxt}>{tr('Үргэлжлүүлэх →')}</Text>}
         </TouchableOpacity>
       </View>
     </SafeAreaView>

@@ -9,12 +9,11 @@ import {
   StatusBar,
   ScrollView,
 } from 'react-native';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useAppSettings } from '../../context/AppSettingsContext';
-import { translateTexts } from '../../services/translator';
 
 const FONT_SIZES = ['Жижиг', 'Дунд', 'Том'];
 
@@ -43,35 +42,23 @@ const LABELS = {
 
 export default function WorkerProfileScreen() {
   const router = useRouter();
-  const { darkMode, setDarkMode, fontSize, setFontSize, lang, setLang, fontScale, colors, currentUser, setCurrentUser } = useAppSettings();
-  const [translatedLabels, setTranslatedLabels] = useState(null);
-  const [isTranslating, setIsTranslating] = useState(false);
+  const { darkMode, setDarkMode, fontSize, setFontSize, lang, fontScale, colors, currentUser, setCurrentUser, tr, translateApp, isTranslatingApp } = useAppSettings();
   const s = useMemo(() => createStyles(colors, fontScale), [colors, fontScale]);
-  const t = lang === 'en' && translatedLabels ? translatedLabels : LABELS;
+  const t = useMemo(
+    () => Object.fromEntries(Object.entries(LABELS).map(([key, value]) => [key, tr(value)])),
+    [tr, lang]
+  );
   const displayName = currentUser?.fullName || t.name;
   const locationLabel = [currentUser?.district, currentUser?.khoroo].filter(Boolean).join(' • ') || t.districtValue;
 
-  async function handleTranslate() {
-    setIsTranslating(true);
-    try {
-      const keys = Object.keys(LABELS);
-      const values = keys.map((key) => LABELS[key]);
-      const translated = await translateTexts(values, 'en');
-      setTranslatedLabels(Object.fromEntries(keys.map((key, index) => [key, translated[index]])));
-      setLang('en');
-    } catch (error) {
-      Alert.alert('Translation failed', error.message || 'Could not translate profile text.');
-    } finally {
-      setIsTranslating(false);
-    }
+  function handleLanguage(nextLang) {
+    translateApp(nextLang).catch((error) => {
+      Alert.alert('Translation failed', error.message || 'Could not translate app text.');
+    });
   }
 
-  function handleLanguage(nextLang) {
-    if (nextLang === 'mn') {
-      setLang('mn');
-      return;
-    }
-    handleTranslate();
+  function handleTranslate() {
+    handleLanguage('en');
   }
 
   function handleLogout() {
@@ -161,19 +148,19 @@ export default function WorkerProfileScreen() {
                 key={item.value}
                 style={[s.langBtn, lang === item.value && s.langBtnOn]}
                 onPress={() => handleLanguage(item.value)}
-                disabled={isTranslating}
+                disabled={isTranslatingApp}
               >
                 <Text style={[s.langTxt, lang === item.value && s.langTxtOn]}>{item.label}</Text>
               </TouchableOpacity>
             ))}
           </View>
-          <TouchableOpacity style={s.translateBtn} onPress={handleTranslate} disabled={isTranslating}>
-            {isTranslating ? (
+          <TouchableOpacity style={s.translateBtn} onPress={handleTranslate} disabled={isTranslatingApp}>
+            {isTranslatingApp ? (
               <ActivityIndicator size="small" color="#fff" />
             ) : (
               <Ionicons name="language-outline" size={18} color="#fff" />
             )}
-            <Text style={s.translateTxt}>{isTranslating ? t.translating : t.translate}</Text>
+            <Text style={s.translateTxt}>{isTranslatingApp ? t.translating : t.translate}</Text>
           </TouchableOpacity>
         </View>
 

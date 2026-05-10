@@ -32,7 +32,7 @@ export default function WorkerRequestsScreen() {
   const [requests, setRequests] = useState([]);
   const [replyingTo, setReplyingTo] = useState(null);
   const [replyText, setReplyText] = useState('');
-  const { colors, fontScale } = useAppSettings();
+  const { colors, fontScale, tr } = useAppSettings();
   const theme = useMemo(() => ({ ...C, ...colors }), [colors]);
   const s = useMemo(() => createStyles(theme, fontScale), [theme, fontScale]);
 
@@ -42,7 +42,7 @@ export default function WorkerRequestsScreen() {
       setRequests(data);
     } catch (error) {
       if (!quiet) {
-        Alert.alert('Хүсэлт ачаалж чадсангүй', error.message);
+        Alert.alert(tr('Хүсэлт ачаалж чадсангүй'), error.message);
       }
     }
   }
@@ -52,7 +52,7 @@ export default function WorkerRequestsScreen() {
       await apiPatch(`/api/requests/${id}`, { status });
       loadRequests({ quiet: true });
     } catch (error) {
-      Alert.alert('Төлөв шинэчлэх боломжгүй', error.message);
+      Alert.alert(tr('Төлөв шинэчлэх боломжгүй'), error.message);
     }
   }
 
@@ -65,7 +65,7 @@ export default function WorkerRequestsScreen() {
       setReplyText('');
       loadRequests({ quiet: true });
     } catch (error) {
-      Alert.alert('Хариу хадгалах боломжгүй', error.message);
+      Alert.alert(tr('Хариу хадгалах боломжгүй'), error.message);
     }
   }
 
@@ -75,17 +75,17 @@ export default function WorkerRequestsScreen() {
   }
 
   function deleteRequest(id) {
-    Alert.alert('Устгах уу?', 'Энэ хүсэлтийг бүр мөсөн устгана.', [
-      { text: 'Болих', style: 'cancel' },
+    Alert.alert(tr('Устгах уу?'), tr('Энэ хүсэлтийг бүр мөсөн устгана.'), [
+      { text: tr('Болих'), style: 'cancel' },
       {
-        text: 'Устгах',
+        text: tr('Устгах'),
         style: 'destructive',
         onPress: async () => {
           try {
             await apiDelete(`/api/requests/${id}`);
             loadRequests({ quiet: true });
           } catch (error) {
-            Alert.alert('Устгах боломжгүй', error.message);
+            Alert.alert(tr('Устгах боломжгүй'), error.message);
           }
         },
       },
@@ -108,8 +108,8 @@ export default function WorkerRequestsScreen() {
     <SafeAreaView style={s.safe} edges={['top']}>
       <StatusBar barStyle="light-content" backgroundColor={theme.primary} />
       <View style={s.header}>
-        <Text style={s.headerTitle}>Хүсэлт & гомдол</Text>
-        <Text style={s.headerSub}>Иргэдийн ирүүлсэн хүсэлтийг хариуцах</Text>
+        <Text style={s.headerTitle}>{tr('Хүсэлт & гомдол')}</Text>
+        <Text style={s.headerSub}>{tr('Иргэдийн ирүүлсэн хүсэлтийг хариуцах')}</Text>
       </View>
 
       <View style={s.filterWrap}>
@@ -120,7 +120,7 @@ export default function WorkerRequestsScreen() {
             onPress={() => setFilter(f.key)}
             activeOpacity={0.8}
           >
-            <Text style={[s.filterTxt, filter === f.key && s.filterTxtOn]}>{f.label}</Text>
+            <Text style={[s.filterTxt, filter === f.key && s.filterTxtOn]}>{tr(f.label)}</Text>
           </TouchableOpacity>
         ))}
       </View>
@@ -136,11 +136,11 @@ export default function WorkerRequestsScreen() {
                   <View style={s.avatar}>
                     <Text style={s.avatarTxt}>{req.anonymous ? '?' : 'Д'}</Text>
                   </View>
-                  <Text style={s.nameText}>{req.anonymous ? 'Нууцлалтай' : (req.requesterName || 'Оршин суугч')}</Text>
+                  <Text style={s.nameText}>{req.anonymous ? tr('Нууцлалтай') : (req.requesterName || tr('Оршин суугч'))}</Text>
                 </View>
                 <View style={[s.statusBadge, { backgroundColor: isPending ? '#FEF0E8' : '#E8F8EE' }]}>
                   <Text style={[s.statusTxt, { color: isPending ? '#E8824F' : theme.primary }]}>
-                    {isPending ? 'Шийдээгүй' : 'Шийдвэрлэгдсэн'}
+                    {isPending ? tr('Шийдээгүй') : tr('Шийдвэрлэгдсэн')}
                   </Text>
                 </View>
               </View>
@@ -160,25 +160,25 @@ export default function WorkerRequestsScreen() {
               )}
               {!!req.workerReply && (
                 <View style={s.replyBox}>
-                  <Text style={s.replyLabel}>Ажилтны хариу</Text>
+                  <Text style={s.replyLabel}>{tr('Ажилтны хариу')}</Text>
                   <Text style={s.replyText}>{req.workerReply}</Text>
                 </View>
               )}
               <Text style={s.cardDate}>{new Date(req.createdAt).toLocaleDateString()}</Text>
               <View style={s.actionRow}>
                 <TouchableOpacity style={s.actionBtn} onPress={() => updateStatus(req._id, 'inprogress')}>
-                  <Text style={s.actionTxt}>Явцад</Text>
+                  <Text style={s.actionTxt}>{tr('Явцад')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={[s.actionBtn, s.actionBtnDone]} onPress={() => updateStatus(req._id, 'resolved')}>
-                  <Text style={s.actionTxtDone}>Шийдсэн</Text>
+                  <Text style={s.actionTxtDone}>{tr('Шийдсэн')}</Text>
                 </TouchableOpacity>
               </View>
               <View style={s.actionRow}>
                 <TouchableOpacity style={s.actionBtn} onPress={() => openReply(req)}>
-                  <Text style={s.actionTxt}>Хариу</Text>
+                  <Text style={s.actionTxt}>{tr('Хариу')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={[s.actionBtn, s.deleteBtn]} onPress={() => deleteRequest(req._id)}>
-                  <Text style={s.deleteTxt}>Устгах</Text>
+                  <Text style={s.deleteTxt}>{tr('Устгах')}</Text>
                 </TouchableOpacity>
               </View>
             </TouchableOpacity>
@@ -189,23 +189,23 @@ export default function WorkerRequestsScreen() {
       <Modal visible={Boolean(replyingTo)} transparent animationType="fade" onRequestClose={() => setReplyingTo(null)}>
         <View style={s.modalOverlay}>
           <View style={s.replyModal}>
-            <Text style={s.modalTitle}>Хүсэлтэд хариу бичих</Text>
+            <Text style={s.modalTitle}>{tr('Хүсэлтэд хариу бичих')}</Text>
             <Text style={s.modalSub}>{replyingTo?.title}</Text>
             <TextInput
               style={s.replyInput}
               value={replyText}
               onChangeText={setReplyText}
-              placeholder="Иргэнд харагдах хариу..."
+              placeholder={tr('Иргэнд харагдах хариу...')}
               placeholderTextColor={theme.sub}
               multiline
               textAlignVertical="top"
             />
             <View style={s.modalActions}>
               <TouchableOpacity style={s.cancelBtn} onPress={() => setReplyingTo(null)}>
-                <Text style={s.cancelTxt}>Болих</Text>
+                <Text style={s.cancelTxt}>{tr('Болих')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={s.saveReplyBtn} onPress={saveReply}>
-                <Text style={s.saveReplyTxt}>Хадгалах</Text>
+                <Text style={s.saveReplyTxt}>{tr('Хадгалах')}</Text>
               </TouchableOpacity>
             </View>
           </View>

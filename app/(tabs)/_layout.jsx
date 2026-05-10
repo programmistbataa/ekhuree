@@ -49,7 +49,7 @@ function TabIcon({ name, color, size, isMaterial }) {
 }
 
 export default function TabsLayout() {
-  const { colors, darkMode, fontScale, faqOpen, setFaqOpen } = useAppSettings();
+  const { colors, darkMode, fontScale, faqOpen, setFaqOpen, tr } = useAppSettings();
 
   return (
     <>
@@ -72,28 +72,28 @@ export default function TabsLayout() {
         <Tabs.Screen
           name="index"
           options={{
-            title: 'Нүүр',
+            title: tr('Нүүр'),
             tabBarIcon: ({ color, size }) => <TabIcon name="home-outline" size={size} color={color} />,
           }}
         />
         <Tabs.Screen
           name="news"
           options={{
-            title: 'Мэдээ',
+            title: tr('Мэдээ'),
             tabBarIcon: ({ color, size }) => <TabIcon name="newspaper-outline" size={size} color={color} />,
           }}
         />
         <Tabs.Screen
           name="recycling"
           options={{
-            title: 'Дахивар',
+            title: tr('Дахивар'),
             tabBarIcon: ({ color, size }) => <TabIcon name="recycle" size={size} color={color} isMaterial />,
           }}
         />
         <Tabs.Screen
           name="requests"
           options={{
-            title: 'Хүсэлт',
+            title: tr('Хүсэлт'),
             tabBarIcon: ({ color, size }) => <TabIcon name="document-text-outline" size={size} color={color} />,
           }}
         />
@@ -106,7 +106,7 @@ export default function TabsLayout() {
         <Tabs.Screen
           name="profile"
           options={{
-            title: 'Профайл',
+            title: tr('Профайл'),
             tabBarIcon: ({ color, size }) => <TabIcon name="person-outline" size={size} color={color} />,
           }}
         />
@@ -124,12 +124,13 @@ export default function TabsLayout() {
         colors={colors}
         darkMode={darkMode}
         fontScale={fontScale}
+        tr={tr}
       />
     </>
   );
 }
 
-function FaqBottomSheet({ visible, onClose, colors, darkMode, fontScale }) {
+function FaqBottomSheet({ visible, onClose, colors, darkMode, fontScale, tr }) {
   const translateY = useRef(new Animated.Value(500)).current;
   const [messages, setMessages] = useState([
     { id: 'welcome', from: 'bot', text: 'Сайн байна уу? Та юу асуух вэ?' },
@@ -181,8 +182,8 @@ function FaqBottomSheet({ visible, onClose, colors, darkMode, fontScale }) {
             <Ionicons name="hardware-chip-outline" size={25} color="#fff" />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.title}>Smart туслах</Text>
-            <Text style={styles.subtitle}>Түгээмэл асуултад автоматаар хариулна.</Text>
+            <Text style={styles.title}>{tr('Smart туслах')}</Text>
+            <Text style={styles.subtitle}>{tr('Түгээмэл асуултад автоматаар хариулна.')}</Text>
           </View>
           <TouchableOpacity onPress={closeSheet} style={styles.closeBtn}>
             <Ionicons name="close" size={28} color={colors.text} />
@@ -192,15 +193,15 @@ function FaqBottomSheet({ visible, onClose, colors, darkMode, fontScale }) {
         <ScrollView style={styles.body} contentContainerStyle={styles.bodyContent} showsVerticalScrollIndicator={false}>
           {messages.map((message) => (
             <View key={message.id} style={[styles.bubble, message.from === 'user' ? styles.userBubble : styles.botBubble]}>
-              <Text style={[styles.bubbleText, message.from === 'user' && styles.userBubbleText]}>{message.text}</Text>
+              <Text style={[styles.bubbleText, message.from === 'user' && styles.userBubbleText]}>{tr(message.text)}</Text>
             </View>
           ))}
 
-          <Text style={styles.quickTitle}>Түгээмэл асуултууд:</Text>
+          <Text style={styles.quickTitle}>{tr('Түгээмэл асуултууд:')}</Text>
           <View style={styles.quickWrap}>
             {FAQS.map((faq) => (
               <TouchableOpacity key={faq.question} style={styles.quickChip} onPress={() => chooseQuestion(faq)}>
-                <Text style={styles.quickText}>{faq.question}</Text>
+                <Text style={styles.quickText}>{tr(faq.question)}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -209,7 +210,7 @@ function FaqBottomSheet({ visible, onClose, colors, darkMode, fontScale }) {
         <View style={styles.inputBar}>
           <TextInput
             style={styles.input}
-            placeholder="Асуултаа бичнэ үү..."
+            placeholder={tr('Асуултаа бичнэ үү...')}
             placeholderTextColor={darkMode ? '#8FA297' : '#888'}
             editable={false}
           />

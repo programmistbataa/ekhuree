@@ -50,7 +50,7 @@ const NEWS = [
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { colors, fontScale, currentUser } = useAppSettings();
+  const { colors, fontScale, currentUser, tr } = useAppSettings();
   const [requests, setRequests] = useState([]);
   const theme = useMemo(() => ({ ...C, ...colors }), [colors]);
   const s = useMemo(() => createStyles(theme, fontScale), [theme, fontScale]);
@@ -59,9 +59,9 @@ export default function HomeScreen() {
   const userKhoroo = currentUser?.khoroo || 'Таны хороо';
   const activeRequests = requests.filter((item) => item.status !== 'resolved').length;
   const stats = [
-    { icon: 'newspaper-outline', val: `${NEWS.length} шинэ`, label: 'Мэдээ' },
-    { icon: 'recycle', val: '0 кг', label: 'Дахивар', material: true },
-    { icon: 'document-text-outline', val: `${activeRequests} идэвхтэй`, label: 'Хүсэлт' },
+    { icon: 'newspaper-outline', val: `${NEWS.length} ${tr('шинэ')}`, label: tr('Мэдээ') },
+    { icon: 'recycle', val: '0 кг', label: tr('Дахивар'), material: true },
+    { icon: 'document-text-outline', val: `${activeRequests} ${tr('идэвхтэй')}`, label: tr('Хүсэлт') },
   ];
   const schedule = SCHEDULE.map((item) => ({
     ...item,
@@ -106,12 +106,12 @@ export default function HomeScreen() {
         {/* Green header */}
         <View style={s.header}>
           <View>
-            <Text style={s.greet}>Сайн байна уу 🌟</Text>
+            <Text style={s.greet}>{tr('Сайн байна уу 🌟')}</Text>
             <Text style={s.name}>{displayName}</Text>
           </View>
           <TouchableOpacity style={s.requestBtn} onPress={() => router.push('/request-new')}>
             <Ionicons name="add" size={16} color="#fff" />
-            <Text style={s.requestBtnTxt}>Хүсэлт гаргах</Text>
+            <Text style={s.requestBtnTxt}>{tr('Хүсэлт гаргах')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -131,7 +131,7 @@ export default function HomeScreen() {
         <View style={s.body}>
           {/* Schedule */}
           <View style={s.section}>
-            <Text style={s.sectionTitle}>Тасалдлын хуваарь</Text>
+            <Text style={s.sectionTitle}>{tr('Тасалдлын хуваарь')}</Text>
             {schedule.map((item) => (
               <View key={item.id} style={s.schedCard}>
                 <View style={s.schedTop}>
@@ -139,16 +139,16 @@ export default function HomeScreen() {
                     <Ionicons name={item.icon} size={20} color={item.iconColor} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={s.schedTitle}>{item.title}</Text>
+                    <Text style={s.schedTitle}>{tr(item.title)}</Text>
                   </View>
                   <View style={s.badge}>
-                    <Text style={s.badgeTxt}>{item.status}</Text>
+                    <Text style={s.badgeTxt}>{tr(item.status)}</Text>
                   </View>
                 </View>
                 <View style={s.schedInfo}>
                   <Row icon="time-outline" text={`${item.date}  ${item.time}`} colors={theme} scale={fontScale} />
                   <Row icon="location-outline" text={item.location} colors={theme} scale={fontScale} />
-                  <Row icon="information-circle-outline" text={item.type} colors={theme} scale={fontScale} />
+                  <Row icon="information-circle-outline" text={tr(item.type)} colors={theme} scale={fontScale} />
                 </View>
               </View>
             ))}
@@ -157,21 +157,21 @@ export default function HomeScreen() {
           {/* News */}
           <View style={s.section}>
             <View style={s.sectionHeader}>
-              <Text style={s.sectionTitle}>Сүүлийн мэдээ</Text>
+              <Text style={s.sectionTitle}>{tr('Сүүлийн мэдээ')}</Text>
               <TouchableOpacity onPress={() => router.push('/(tabs)/news')}>
-                <Text style={s.seeAll}>Бүгд ›</Text>
+                <Text style={s.seeAll}>{tr('Бүгд ›')}</Text>
               </TouchableOpacity>
             </View>
             {NEWS.map((item) => (
               <View key={item.id} style={s.newsCard}>
                 <View style={s.newsTop}>
                   <View style={[s.newsCat, { backgroundColor: item.catColor + '20' }]}>
-                    <Text style={[s.newsCatTxt, { color: item.catColor }]}>{item.cat}</Text>
+                    <Text style={[s.newsCatTxt, { color: item.catColor }]}>{tr(item.cat)}</Text>
                   </View>
                   <Text style={s.newsDate}>{item.date}</Text>
                 </View>
-                <Text style={s.newsTitle}>{item.title}</Text>
-                <Text style={s.newsDesc} numberOfLines={2}>{item.desc}</Text>
+                <Text style={s.newsTitle}>{tr(item.title)}</Text>
+                <Text style={s.newsDesc} numberOfLines={2}>{tr(item.desc)}</Text>
               </View>
             ))}
           </View>

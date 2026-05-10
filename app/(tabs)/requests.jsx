@@ -30,7 +30,7 @@ const CAT_COLOR = {
 export default function RequestsScreen() {
   const router = useRouter();
   const [requests, setRequests] = useState([]);
-  const { colors, fontScale, currentUser } = useAppSettings();
+  const { colors, fontScale, currentUser, tr } = useAppSettings();
   const theme = useMemo(() => ({ ...C, ...colors }), [colors]);
   const s = useMemo(() => createStyles(theme, fontScale), [theme, fontScale]);
 
@@ -45,7 +45,7 @@ export default function RequestsScreen() {
       setRequests(data);
     } catch (error) {
       if (!quiet) {
-        Alert.alert('Хүсэлт ачаалж чадсангүй', error.message);
+        Alert.alert(tr('Хүсэлт ачаалж чадсангүй'), error.message);
       }
     }
   }
@@ -62,8 +62,8 @@ export default function RequestsScreen() {
 
       <View style={s.header}>
         <View>
-          <Text style={s.headerTitle}>Миний хүсэлт</Text>
-          <Text style={s.headerSub}>Илгээсэн хүсэлтүүдээ хянах</Text>
+          <Text style={s.headerTitle}>{tr('Миний хүсэлт')}</Text>
+          <Text style={s.headerSub}>{tr('Илгээсэн хүсэлтүүдээ хянах')}</Text>
         </View>
         <TouchableOpacity style={s.addBtn} onPress={() => router.push('/request-new')}>
           <Ionicons name="add" size={20} color="#fff" />
@@ -74,8 +74,8 @@ export default function RequestsScreen() {
         {requests.length === 0 && (
           <View style={s.emptyCard}>
             <Ionicons name="document-text-outline" size={24} color={theme.primary} />
-            <Text style={s.emptyTitle}>Одоогоор хүсэлт алга</Text>
-            <Text style={s.emptyText}>Шинэ хүсэлт илгээвэл энд таны нэр дээр харагдана.</Text>
+            <Text style={s.emptyTitle}>{tr('Одоогоор хүсэлт алга')}</Text>
+            <Text style={s.emptyText}>{tr('Шинэ хүсэлт илгээвэл энд таны нэр дээр харагдана.')}</Text>
           </View>
         )}
         {requests.map((req) => {
@@ -89,7 +89,7 @@ export default function RequestsScreen() {
                   <Text style={[s.catTxt, { color: catColor }]}>{req.category}</Text>
                 </View>
                 <View style={[s.statusTag, { backgroundColor: st.bg }]}>
-                  <Text style={[s.statusTxt, { color: st.color }]}>{st.label}</Text>
+                  <Text style={[s.statusTxt, { color: st.color }]}>{tr(st.label)}</Text>
                 </View>
               </View>
 
@@ -105,7 +105,7 @@ export default function RequestsScreen() {
               )}
               {!!req.workerReply && (
                 <View style={s.replyBox}>
-                  <Text style={s.replyLabel}>Ажилтны хариу</Text>
+                  <Text style={s.replyLabel}>{tr('Ажилтны хариу')}</Text>
                   <Text style={s.replyText}>{req.workerReply}</Text>
                 </View>
               )}
@@ -124,7 +124,7 @@ export default function RequestsScreen() {
                         <View style={[s.stepLine, i < st.step && s.stepLineDone]} />
                       )}
                       <Text style={[s.stepLabel, done && s.stepLabelDone]} numberOfLines={2}>
-                        {step}
+                        {tr(step)}
                       </Text>
                     </View>
                   );

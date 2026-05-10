@@ -52,7 +52,7 @@ const NEWS = [
 export default function NewsScreen() {
   const [activeCat, setActiveCat] = useState('Бүгд');
   const [search, setSearch] = useState('');
-  const { colors, fontScale, currentUser } = useAppSettings();
+  const { colors, fontScale, currentUser, tr } = useAppSettings();
   const theme = useMemo(() => ({ ...C, ...colors }), [colors]);
   const s = useMemo(() => createStyles(theme, fontScale), [theme, fontScale]);
   const locationLabel = [currentUser?.district, currentUser?.khoroo].filter(Boolean).join(' • ') || 'Таны хороо';
@@ -70,7 +70,7 @@ export default function NewsScreen() {
       {/* Header */}
       <View style={s.header}>
         <View>
-          <Text style={s.headerTitle}>Мэдээ & Зар</Text>
+          <Text style={s.headerTitle}>{tr('Мэдээ & Зар')}</Text>
           <Text style={s.headerSub}>{locationLabel}</Text>
         </View>
       </View>
@@ -80,7 +80,7 @@ export default function NewsScreen() {
         <Ionicons name="search-outline" size={16} color={theme.sub} style={{ marginRight: 8 }} />
         <TextInput
           style={s.searchInput}
-          placeholder="Мэдээ хайх..."
+          placeholder={tr('Мэдээ хайх...')}
           placeholderTextColor={theme.sub}
           value={search}
           onChangeText={setSearch}
@@ -95,7 +95,7 @@ export default function NewsScreen() {
             style={[s.catChip, activeCat === cat && s.catChipOn]}
             onPress={() => setActiveCat(cat)}
           >
-            <Text style={[s.catTxt, activeCat === cat && s.catTxtOn]}>{cat}</Text>
+            <Text style={[s.catTxt, activeCat === cat && s.catTxtOn]}>{tr(cat)}</Text>
           </TouchableOpacity>
         ))}
       </ScrollView>
@@ -115,18 +115,18 @@ export default function NewsScreen() {
                 <View style={{ flex: 1, marginLeft: 12 }}>
                   <View style={s.badgeRow}>
                     <View style={[s.catBadge, { backgroundColor: cs.bg }]}>
-                      <Text style={[s.catBadgeTxt, { color: cs.color }]}>{item.cat}</Text>
+                      <Text style={[s.catBadgeTxt, { color: cs.color }]}>{tr(item.cat)}</Text>
                     </View>
                     {item.urgent && (
                       <View style={s.urgentBadge}>
                         <Ionicons name="alert-circle" size={11} color={theme.urgent} />
-                        <Text style={s.urgentTxt}>Яаралтай</Text>
+                        <Text style={s.urgentTxt}>{tr('Яаралтай')}</Text>
                       </View>
                     )}
                     <Text style={s.date}>{item.date}</Text>
                   </View>
-                  <Text style={s.cardTitle}>{item.title}</Text>
-                  <Text style={s.cardDesc} numberOfLines={2}>{item.desc}</Text>
+                  <Text style={s.cardTitle}>{tr(item.title)}</Text>
+                  <Text style={s.cardDesc} numberOfLines={2}>{tr(item.desc)}</Text>
                 </View>
               </View>
             </TouchableOpacity>

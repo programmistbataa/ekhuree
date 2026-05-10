@@ -45,7 +45,7 @@ const POSTS = [
 ];
 
 export default function WorkerNewsScreen() {
-  const { colors, fontScale, currentUser } = useAppSettings();
+  const { colors, fontScale, currentUser, tr } = useAppSettings();
   const theme = useMemo(() => ({ ...C, ...colors }), [colors]);
   const s = useMemo(() => createStyles(theme, fontScale), [theme, fontScale]);
   const locationLabel = [currentUser?.district, currentUser?.khoroo].filter(Boolean).join(' • ') || 'Таны хороо';
@@ -54,7 +54,7 @@ export default function WorkerNewsScreen() {
     <SafeAreaView style={s.safe} edges={['top']}>
       <StatusBar barStyle="light-content" backgroundColor={theme.primary} />
       <View style={s.header}>
-        <Text style={s.headerTitle}>Миний нийтлэлүүд</Text>
+        <Text style={s.headerTitle}>{tr('Миний нийтлэлүүд')}</Text>
         <Text style={s.headerSub}>{locationLabel}</Text>
       </View>
       <ScrollView style={s.list} contentContainerStyle={{ padding: 16 }} showsVerticalScrollIndicator={false}>
@@ -62,18 +62,18 @@ export default function WorkerNewsScreen() {
           <TouchableOpacity key={post.id} style={[s.card, { borderLeftColor: post.borderColor }]} activeOpacity={0.9}>
             <View style={s.cardTop}>
               <View style={[s.tag, { backgroundColor: post.tagBg }]}>
-                <Text style={[s.tagTxt, { color: post.tagColor }]}>{post.tag}</Text>
+                <Text style={[s.tagTxt, { color: post.tagColor }]}>{tr(post.tag)}</Text>
               </View>
               <View style={s.dateRow}>
                 <Ionicons name="calendar-outline" size={12} color={theme.sub} />
                 <Text style={s.dateTxt}> {post.date}</Text>
               </View>
             </View>
-            <Text style={s.cardTitle}>{post.title}</Text>
-            <Text style={s.cardDesc} numberOfLines={2}>{post.desc}</Text>
+            <Text style={s.cardTitle}>{tr(post.title)}</Text>
+            <Text style={s.cardDesc} numberOfLines={2}>{tr(post.desc)}</Text>
             <View style={s.cardBottom}>
               <Ionicons name={post.catIcon} size={13} color={post.catColor} />
-              <Text style={[s.catTxt, { color: post.catColor }]}> {post.cat}</Text>
+              <Text style={[s.catTxt, { color: post.catColor }]}> {tr(post.cat)}</Text>
             </View>
           </TouchableOpacity>
         ))}

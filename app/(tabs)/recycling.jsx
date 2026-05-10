@@ -38,7 +38,7 @@ const WEIGHTS = [1, 2, 5, 10, 20];
 export default function RecyclingScreen() {
   const [material, setMaterial] = useState('plastic');
   const [weightIdx, setWeightIdx] = useState(1);
-  const { colors, fontScale } = useAppSettings();
+  const { colors, fontScale, tr } = useAppSettings();
   const theme = useMemo(() => ({ ...C, ...colors, primaryDark: colors.primary }), [colors]);
   const s = useMemo(() => createStyles(theme, fontScale), [theme, fontScale]);
 
@@ -53,8 +53,8 @@ export default function RecyclingScreen() {
 
         {/* Header */}
         <View style={s.header}>
-          <Text style={s.headerTitle}>Дахивар</Text>
-          <Text style={s.headerSub}>Эко хүчин чармайлтаа хянах</Text>
+          <Text style={s.headerTitle}>{tr('Дахивар')}</Text>
+          <Text style={s.headerSub}>{tr('Эко хүчин чармайлтаа хянах')}</Text>
         </View>
 
         <View style={s.body}>
@@ -65,14 +65,14 @@ export default function RecyclingScreen() {
                 <View style={s.recycleIcon}>
                   <MaterialCommunityIcons name="recycle" size={20} color={theme.primary} />
                 </View>
-                <Text style={s.cardTitle}>Миний дахивар</Text>
+                <Text style={s.cardTitle}>{tr('Миний дахивар')}</Text>
               </View>
               <TouchableOpacity style={s.co2Btn}>
-                <Text style={s.co2BtnTxt}>CO₂ тооцолуур</Text>
+                <Text style={s.co2BtnTxt}>{tr('CO₂ тооцолуур')}</Text>
               </TouchableOpacity>
             </View>
 
-            <Text style={s.fieldLabel}>Материалын төрөл</Text>
+            <Text style={s.fieldLabel}>{tr('Материалын төрөл')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 14 }}>
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 {MATERIALS.map((m) => (
@@ -81,14 +81,14 @@ export default function RecyclingScreen() {
                     style={[s.matChip, material === m.key && s.matChipOn]}
                     onPress={() => setMaterial(m.key)}
                   >
-                    <Text style={[s.matTxt, material === m.key && s.matTxtOn]}>{m.label}</Text>
+                    <Text style={[s.matTxt, material === m.key && s.matTxtOn]}>{tr(m.label)}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
             </ScrollView>
 
             <View style={s.weightRow}>
-              <Text style={s.fieldLabel}>Хэмжээ (кг)</Text>
+              <Text style={s.fieldLabel}>{tr('Хэмжээ (кг)')}</Text>
               <Text style={s.weightVal}>{weight} кг</Text>
             </View>
 
@@ -108,30 +108,30 @@ export default function RecyclingScreen() {
             <View style={s.infoBox}>
               <MaterialCommunityIcons name="leaf" size={16} color={C.primary} />
               <Text style={s.infoTxt}>
-                {' '}Ta {weight} кг {curMat?.label.toLowerCase()} дахивар тушаавал ойролцоогоор{' '}
-                <Text style={{ fontWeight: '700', color: theme.primary }}>{co2} кг CO₂</Text>-ийн ялгарлыг хэмнэх боломжтой.
+                {' '}{tr('Та')} {weight} кг {tr(curMat?.label || '').toLowerCase()} {tr('дахивар тушаавал ойролцоогоор')}{' '}
+                <Text style={{ fontWeight: '700', color: theme.primary }}>{co2} кг CO₂</Text>{tr('-ийн ялгарлыг хэмнэх боломжтой.')}
               </Text>
             </View>
-            <Text style={s.matSub}>{curMat?.sub}</Text>
+            <Text style={s.matSub}>{tr(curMat?.sub)}</Text>
           </View>
 
           {/* Collection schedule */}
           <View style={s.section}>
             <View style={s.sectionHeader}>
               <MaterialCommunityIcons name="recycle" size={18} color={theme.primary} />
-              <Text style={s.sectionTitle}> Хог авах хуваарь</Text>
+              <Text style={s.sectionTitle}> {tr('Хог авах хуваарь')}</Text>
             </View>
             {SCHEDULE.map((item, i) => (
               <View key={i} style={s.schedCard}>
                 <View style={[s.dayBox, { backgroundColor: ['#EAF5FC', '#FEF8EA', '#FEECEB'][i] }]}>
-                  <Text style={[s.dayTxt, { color: ['#4BA3D3', '#F5A623', '#E8824F'][i] }]}>{item.day}</Text>
+                  <Text style={[s.dayTxt, { color: ['#4BA3D3', '#F5A623', '#E8824F'][i] }]}>{tr(item.day)}</Text>
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.schedTime}>{item.time}</Text>
                   <View style={{ flexDirection: 'row', gap: 5, flexWrap: 'wrap', marginTop: 3 }}>
                     {item.types.map((t) => (
                       <View key={t} style={[s.typeTag, { backgroundColor: (TYPE_COLOR[t] || '#888') + '20' }]}>
-                        <Text style={[s.typeTxt, { color: TYPE_COLOR[t] || '#888' }]}>{t}</Text>
+                        <Text style={[s.typeTxt, { color: TYPE_COLOR[t] || '#888' }]}>{tr(t)}</Text>
                       </View>
                     ))}
                   </View>
@@ -144,19 +144,19 @@ export default function RecyclingScreen() {
           <View style={s.section}>
             <View style={s.sectionHeader}>
               <Ionicons name="location-outline" size={18} color={theme.primary} />
-              <Text style={s.sectionTitle}> Дахивар авах цэгүүд</Text>
+              <Text style={s.sectionTitle}> {tr('Дахивар авах цэгүүд')}</Text>
             </View>
             {POINTS.map((pt, i) => (
               <View key={i} style={s.pointCard}>
                 <View style={s.pointTop}>
-                  <Text style={s.pointName}>{pt.name}</Text>
-                  <Text style={s.pointHours}>{pt.hours}</Text>
+                  <Text style={s.pointName}>{tr(pt.name)}</Text>
+                  <Text style={s.pointHours}>{tr(pt.hours)}</Text>
                 </View>
-                <Text style={s.pointLoc}>{pt.loc}</Text>
+                <Text style={s.pointLoc}>{tr(pt.loc)}</Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 6 }}>
                   {pt.types.map((t) => (
                     <View key={t} style={[s.typeTag, { backgroundColor: (TYPE_COLOR[t] || '#888') + '20' }]}>
-                      <Text style={[s.typeTxt, { color: TYPE_COLOR[t] || '#888' }]}>{t}</Text>
+                      <Text style={[s.typeTxt, { color: TYPE_COLOR[t] || '#888' }]}>{tr(t)}</Text>
                     </View>
                   ))}
                 </View>

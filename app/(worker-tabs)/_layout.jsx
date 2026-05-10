@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useAppSettings } from '../../context/AppSettingsContext';
 
 export default function WorkerTabsLayout() {
-  const { colors, darkMode } = useAppSettings();
+  const { colors, darkMode, tr } = useAppSettings();
 
   return (
     <Tabs
@@ -26,21 +26,21 @@ export default function WorkerTabsLayout() {
       <Tabs.Screen
         name="news"
         options={{
-          title: 'Мэдээ',
+          title: tr('Мэдээ'),
           tabBarIcon: ({ color }) => <Ionicons name="newspaper-outline" size={22} color={color} />,
         }}
       />
       <Tabs.Screen
         name="requests"
         options={{
-          title: 'Хүсэлт',
+          title: tr('Хүсэлт'),
           tabBarIcon: ({ color }) => <Ionicons name="clipboard-outline" size={22} color={color} />,
         }}
       />
       <Tabs.Screen
         name="post"
         options={{
-          title: 'Оруулах',
+          title: tr('Оруулах'),
           tabBarIcon: () => (
             <View style={{
               width: 50, height: 50, borderRadius: 25,
@@ -57,7 +57,7 @@ export default function WorkerTabsLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Профайл',
+          title: tr('Профайл'),
           tabBarIcon: ({ color }) => <Ionicons name="person-outline" size={22} color={color} />,
         }}
       />

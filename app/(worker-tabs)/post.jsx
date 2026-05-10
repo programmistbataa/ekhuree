@@ -57,7 +57,7 @@ function Dropdown({ label, value, options, onSelect, styles, colors }) {
 }
 
 export default function PostScreen() {
-  const { colors, fontScale, currentUser } = useAppSettings();
+  const { colors, fontScale, currentUser, tr } = useAppSettings();
   const [district, setDistrict] = useState('Баянзүрх');
   const [khoroo, setKhoroo] = useState('1-р хороо');
   const [title, setTitle] = useState('');
@@ -82,8 +82,8 @@ export default function PostScreen() {
     <SafeAreaView style={s.safe} edges={['top']}>
       <StatusBar barStyle="light-content" backgroundColor={theme.primary} />
       <View style={s.header}>
-        <Text style={s.headerTitle}>Мэдээ оруулах</Text>
-        <Text style={s.headerSub}>Иргэдэд зориулсан мэдэгдэл нийтлэх</Text>
+        <Text style={s.headerTitle}>{tr('Мэдээ оруулах')}</Text>
+        <Text style={s.headerSub}>{tr('Иргэдэд зориулсан мэдэгдэл нийтлэх')}</Text>
       </View>
 
       <ScrollView
@@ -96,25 +96,25 @@ export default function PostScreen() {
         <View style={s.locCard}>
           <View style={s.locHeader}>
             <Ionicons name="location-outline" size={15} color={theme.primary} />
-            <Text style={s.locTitle}> Хаана нийтлэх</Text>
+            <Text style={s.locTitle}> {tr('Хаана нийтлэх')}</Text>
           </View>
           <View style={s.dropRow}>
             <View style={{ flex: 1 }}>
-              <Dropdown label="Дүүрэг" value={district} options={DISTRICTS} onSelect={setDistrict} styles={s} colors={theme} />
+              <Dropdown label={tr('Дүүрэг')} value={district} options={DISTRICTS} onSelect={setDistrict} styles={s} colors={theme} />
             </View>
             <View style={{ flex: 1 }}>
-              <Dropdown label="Хороо" value={khoroo} options={KHOROOS} onSelect={setKhoroo} styles={s} colors={theme} />
+              <Dropdown label={tr('Хороо')} value={khoroo} options={KHOROOS} onSelect={setKhoroo} styles={s} colors={theme} />
             </View>
           </View>
-          <Text style={s.locHint}>Энэ мэдэгдэл зөвхөн дээр сонгосон хороонд харагдана.</Text>
+          <Text style={s.locHint}>{tr('Энэ мэдэгдэл зөвхөн дээр сонгосон хороонд харагдана.')}</Text>
         </View>
 
         {/* Title */}
         <View>
-          <Text style={s.fieldLabel}>Гарчиг</Text>
+          <Text style={s.fieldLabel}>{tr('Гарчиг')}</Text>
           <TextInput
             style={s.input}
-            placeholder="Жишээ: Ус тасрах хуваарь"
+            placeholder={tr('Жишээ: Ус тасрах хуваарь')}
             placeholderTextColor={theme.placeholder}
             value={title}
             onChangeText={setTitle}
@@ -123,10 +123,10 @@ export default function PostScreen() {
 
         {/* Content */}
         <View>
-          <Text style={s.fieldLabel}>Мэдэгдлийн агуулга</Text>
+          <Text style={s.fieldLabel}>{tr('Мэдэгдлийн агуулга')}</Text>
           <TextInput
             style={[s.input, s.textarea]}
-            placeholder="Дэлгэрэнгүй мэдээлэл бичнэ үү..."
+            placeholder={tr('Дэлгэрэнгүй мэдээлэл бичнэ үү...')}
             placeholderTextColor={theme.placeholder}
             value={content}
             onChangeText={setContent}
@@ -138,7 +138,7 @@ export default function PostScreen() {
 
         {/* Main category */}
         <View>
-          <Text style={s.fieldLabel}>Үндсэн төрөл</Text>
+          <Text style={s.fieldLabel}>{tr('Үндсэн төрөл')}</Text>
           <View style={s.chipGrid}>
             {MAIN_CATS.map((cat) => {
               const active = mainCat === cat.key;
@@ -150,7 +150,7 @@ export default function PostScreen() {
                   activeOpacity={0.8}
                 >
                   <Ionicons name={cat.icon} size={16} color={active ? cat.color : theme.sub} />
-                  <Text style={[s.catChipTxt, active && { color: cat.color }]}>{cat.label}</Text>
+                  <Text style={[s.catChipTxt, active && { color: cat.color }]}>{tr(cat.label)}</Text>
                 </TouchableOpacity>
               );
             })}
@@ -159,7 +159,7 @@ export default function PostScreen() {
 
         {/* News type */}
         <View>
-          <Text style={s.fieldLabel}>Мэдэгдлийн төрөл</Text>
+          <Text style={s.fieldLabel}>{tr('Мэдэгдлийн төрөл')}</Text>
           <View style={s.chipGrid}>
             {NEWS_TYPES.map((t) => (
               <TouchableOpacity
@@ -168,7 +168,7 @@ export default function PostScreen() {
                 onPress={() => setNewsType(t)}
                 activeOpacity={0.8}
               >
-                <Text style={[s.typeChipTxt, newsType === t && s.typeChipTxtOn]}>{t}</Text>
+                <Text style={[s.typeChipTxt, newsType === t && s.typeChipTxtOn]}>{tr(t)}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -177,12 +177,12 @@ export default function PostScreen() {
         {/* Date + Time */}
         <View style={s.dateTimeRow}>
           <View style={{ flex: 1 }}>
-            <Text style={s.fieldLabel}>Огноо</Text>
+            <Text style={s.fieldLabel}>{tr('Огноо')}</Text>
             <View style={s.dateInput}>
               <Ionicons name="calendar-outline" size={15} color={theme.sub} />
               <TextInput
                 style={s.dateText}
-                placeholder="mm/dd/yyy"
+                placeholder={tr('mm/dd/yyy')}
                 placeholderTextColor={theme.placeholder}
                 value={date}
                 onChangeText={setDate}
@@ -190,12 +190,12 @@ export default function PostScreen() {
             </View>
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={s.fieldLabel}>Цаг</Text>
+            <Text style={s.fieldLabel}>{tr('Цаг')}</Text>
             <View style={s.dateInput}>
               <Ionicons name="time-outline" size={15} color={theme.sub} />
               <TextInput
                 style={s.dateText}
-                placeholder="--:-- --"
+                placeholder={tr('--:-- --')}
                 placeholderTextColor={theme.placeholder}
                 value={time}
                 onChangeText={setTime}
@@ -207,7 +207,7 @@ export default function PostScreen() {
         {/* Submit */}
         <TouchableOpacity style={s.submitBtn} activeOpacity={0.85}>
           <Ionicons name="send-outline" size={16} color="#fff" />
-          <Text style={s.submitTxt}> Нийтлэх</Text>
+          <Text style={s.submitTxt}> {tr('Нийтлэх')}</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
